@@ -1,9 +1,9 @@
 # Wiki del Proyecto: Navegación en Red para la Familia Smith
 
-**Equipo:** [Nombre integrante 1], [Nombre integrante 2], [Nombre integrante 3]
-**Curso / Actividad:** [Nombre del curso]
-**Fecha de entrega:** [dd/mm/aaaa]
-**Repositorio:** [enlace al repositorio Bitbucket/GitHub]
+**Equipo:** Mariana Tirado Burbano, Juan Sebastián Gonzales Walteros, Camilo Andrés Moncada Vásquez
+**Curso / Actividad:** Redes y Comunicaciones
+**Fecha de entrega:** 14/08/2026
+**Repositorio:** https://github.com/MarianaTB-03/Lab-1---Red---Interconexi-n.git
 
 ---
 
@@ -38,13 +38,13 @@ Para resolverla, se diseñó una red doméstica LAN/WLAN, se simuló la conexió
 
 | Elemento | Rol en la solución | Ubicación en la topología |
 |---|---|---|
-| PC de escritorio | Nodo final cableado de la familia Smith | Red LAN doméstica |
-| Smartphone | Nodo final inalámbrico de la familia Smith | Red WLAN doméstica |
-| Router / Access Point doméstico | Switch para el segmento cableado + punto de acceso Wi-Fi + puerta de enlace hacia Internet | Centro de la topología en estrella del hogar |
-| Cloud-PT (nube) | Simula el proveedor de servicios de Internet (ISP) y el enrutamiento entre redes distintas | Enlace entre el hogar y el data center |
-| Router de borde de Netflix | Punto de entrada/salida de la red del proveedor de contenido | Frontera del data center de Netflix |
-| Servidor DNS | Resuelve nombres de dominio a direcciones IP | Infraestructura de servicios (puede estar en el ISP o en la red de Netflix, según el diseño) |
-| Servidor Netflix (HTTP/Web) | Atiende las solicitudes del navegador de los Smith | Data center de Netflix |
+| PC de escritorio (PC-PT, "PC0") | Nodo final cableado de la familia Smith | Red LAN doméstica |
+| Smartphone (SMARTPHONE-PT, "Smartphone0") | Nodo final inalámbrico de la familia Smith | Red WLAN doméstica |
+| Router / Access Point doméstico (HomeRouter-PT-AC, "Wireless Router0") | Switch para el segmento cableado + punto de acceso Wi-Fi + puerta de enlace hacia Internet | Centro de la topología en estrella del hogar |
+| Cable Modem (Cable-Modem-PT, "Cable Modem0") | Dispositivo de acceso HFC/DOCSIS que conecta el router doméstico con la red del proveedor de servicios | Entre el router doméstico y la nube (Cloud-PT) |
+| Cloud-PT ("Cloud 1") | Simula el proveedor de servicios de Internet (ISP) y el enrutamiento entre redes distintas | Enlace entre el hogar y el data center |
+| Router de borde de Netflix (Router 2911, "Router 12") | Punto de entrada/salida de la red del proveedor de contenido | Frontera del data center de Netflix |
+| Servidor DNS y Web (Server-PT, "Netflix server") | Resuelve nombres de dominio a direcciones IP y atiende las solicitudes del navegador de los Smith | Data center de Netflix |
 
 Cada uno de estos elementos cumple una función distinta dentro del modelo cliente-servidor: los nodos finales generan las solicitudes, los dispositivos intermedios (router, AP) las encaminan, y los servidores (DNS, Web) las resuelven y responden [6].
 
@@ -81,7 +81,7 @@ La arquitectura completa combina dos topologías conectadas mediante una red pú
 
 ```
 [PC Smith] ---(cable)---\
-                          >--- [Router/AP doméstico] ---(WAN)--- [Cloud-PT] ---(WAN)--- [Router borde Netflix] --- [Servidor DNS] / [Servidor Web Netflix]
+                          >--- [Router/AP doméstico] ---(HFC)--- [Cable Modem] ---(WAN)--- [Cloud-PT] ---(WAN)--- [Router 12 / borde Netflix] --- [Servidor DNS/Web Netflix]
 [Smartphone Smith] --(Wi-Fi)--/
 ```
 
@@ -109,16 +109,16 @@ El router doméstico se configuró como servidor DHCP para asignar automáticame
 Esto elimina la necesidad de que Juanita Smith configure manualmente la red en cada dispositivo nuevo que se conecte al hogar, siguiendo la guía de configuración oficial de Cisco [3].
 
 **Configuración usada en el laboratorio:**
-- Rango de direcciones: [completar con el rango configurado en su .pkt, ej. 192.168.1.10 – 192.168.1.100]
-- Gateway: [IP del router]
-- DNS: [IP del servidor DNS]
+- Rango de direcciones: pool dentro de 192.168.0.0/24 — direcciones observadas asignadas: PC0 = 192.168.0.101, Smartphone0 = 192.168.0.100 (confirmado en las ventanas "IP Configuration" de ambos dispositivos)
+- Gateway: 192.168.0.1
+- DNS: 172.16.0.10
 
 ### DNS (Domain Name System)
 Cuando el navegador del PC o del celular solicita "netflix.com", ese nombre debe traducirse a una dirección IP para que el enrutamiento sea posible. El servidor DNS configurado en la topología resuelve ese nombre hacia la IP del servidor Netflix simulado [6].
 
 **Registro DNS configurado:**
 - Dominio: netflix.com
-- IP asociada: [IP del servidor Netflix en su topología]
+- IP asociada: 172.16.0.10 (confirmado mediante `nslookup www.netflix.com` desde PC0, ver Evidencia 6)
 
 ---
 
@@ -142,24 +142,26 @@ Cada dispositivo intermedio (router doméstico, nube, router de borde) procesa l
 ## 8. Implementación en Cisco Packet Tracer
 
 **Dispositivos utilizados:**
-- [Completar: modelo de router/AP usado, ej. Linksys-WRT300N o Router doméstico genérico]
-- [Completar: modelo de PC/laptop]
-- [Completar: modelo de smartphone]
-- 1 objeto Cloud-PT
-- [Completar: router de borde Netflix, ej. Router 2911]
-- [Completar: servidor(es) — DNS y/o Web, ej. Server-PT]
+- Router/AP doméstico: HomeRouter-PT-AC ("Wireless Router0")
+- PC de escritorio: PC-PT ("PC0")
+- Smartphone: SMARTPHONE-PT ("Smartphone0")
+- Cable Modem: Cable-Modem-PT ("Cable Modem0")
+- 1 objeto Cloud-PT ("Cloud 1")
+- Router de borde Netflix: Router 2911 ("Router 12")
+- Servidor DNS y Web Netflix: Server-PT ("Netflix server")
 
 **Direccionamiento IP:**
 
 | Dispositivo | Dirección IP | Máscara | Gateway |
 |---|---|---|---|
-| PC Smith | [DHCP / IP asignada] | [máscara] | [gateway] |
-| Smartphone Smith | [DHCP / IP asignada] | [máscara] | [gateway] |
-| Router doméstico (interfaz LAN) | [IP] | [máscara] | — |
-| Router doméstico (interfaz WAN) | [IP] | [máscara] | [siguiente salto] |
-| Router borde Netflix | [IP] | [máscara] | — |
-| Servidor DNS | [IP] | [máscara] | [gateway] |
-| Servidor Web Netflix | [IP] | [máscara] | [gateway] |
+| PC Smith (PC0) | 192.168.0.101 (DHCP) | 255.255.255.0 | 192.168.0.1 |
+| Smartphone Smith (Smartphone0) | 192.168.0.100 (DHCP, interfaz Wireless0) | 255.255.255.0 | 192.168.0.1 |
+| Router doméstico (interfaz LAN/WLAN) | 192.168.0.1 | 255.255.255.0 | — |
+| Cable Modem0 | Dispositivo de capa de acceso (bridge HFC, sin IP configurable) | — | — |
+| Router 12 / borde Netflix (Router 2911) | 200.10.10.1 | 255.255.255.0 | — |
+| Servidor DNS / Web Netflix (Server-PT) | 172.16.0.10 | 255.255.0.0 | 200.10.10.1 |
+
+*Nota: el servidor DNS y el servidor Web de Netflix responden desde la misma IP (172.16.0.10) en esta implementación, confirmado por `nslookup` (Evidencia 6) y por el resultado del `ping` (Evidencia 3). El Router 12 (200.10.10.1, modelo Cisco 2911) es el router de borde de Netflix, confirmado por el equipo.*
 
 **Pasos de configuración realizados:**
 1. Se instaló el router doméstico y se habilitó el servicio DHCP con el rango de direcciones indicado.
@@ -170,29 +172,41 @@ Cada dispositivo intermedio (router doméstico, nube, router de borde) procesa l
 6. Se instaló el servidor web/HTTP que representa el contenido de Netflix.
 7. Se verificó que cada dispositivo recibiera su configuración IP correctamente vía DHCP.
 
-*(Capturas de pantalla de la topología completa y de cada configuración deben insertarse aquí en la Wiki final.)*
+*(Capturas de pantalla de la topología completa deben insertarse aquí en la Wiki final. Las evidencias de conectividad y funcionamiento de servicios ya se incluyen en la sección 9.)*
 
 ---
 
 ## 9. Evaluación de la comunicación
 
-Se utilizaron tres herramientas de diagnóstico disponibles en Cisco Packet Tracer:
+Se utilizaron tres herramientas de diagnóstico disponibles en Cisco Packet Tracer, ejecutadas desde PC0:
 
-1. **Ping (ICMP):** desde el PC y el smartphone de los Smith hacia la IP del servidor Netflix, confirmando conectividad de extremo a extremo a través de la LAN/WLAN, la nube y la red de Netflix. Resultado: [completar — ej. "4/4 paquetes recibidos, 0% de pérdida"].
-2. **Modo Simulación:** se rastreó el PDU generado por el navegador desde el PC, observando su encapsulamiento en cada capa (aplicación → transporte → red → enlace) y su desencapsulamiento en cada salto hasta llegar al servidor.
-3. **Web Browser:** se ingresó `netflix.com` en el navegador simulado del PC y del celular, confirmando la resolución DNS exitosa y la carga de la página servida por el servidor Netflix simulado.
+1. **Ping (ICMP):**
+   - Hacia el gateway de la LAN (192.168.0.1): 4 paquetes enviados, 4 recibidos, 0% de pérdida, tiempos <1 ms, TTL=255 — conectividad local confirmada (Evidencia 1).
+   - Hacia el Router 12 (200.10.10.1): 4 paquetes enviados, 3 recibidos, 1 perdido (25% de pérdida — la primera solicitud expiró por resolución ARP inicial, comportamiento esperado en Packet Tracer), tiempos entre 1 ms y 14 ms, TTL=254 — conectividad hacia la red intermedia confirmada (Evidencia 2).
+   - Hacia el servidor de Netflix (172.16.0.10): 4 paquetes enviados, 3 recibidos, 1 perdido (25%, mismo comportamiento de ARP inicial), tiempos de 1 ms, TTL=126 — conectividad de extremo a extremo hasta el data center simulado de Netflix confirmada (Evidencia 3).
+2. **Modo Simulación:** se rastreó el PDU generado por el navegador desde el PC, observando su encapsulamiento en cada capa (aplicación → transporte → red → enlace) y su desencapsulamiento en cada salto hasta llegar al servidor. Durante esta prueba se detectó y corrigió la incidencia del Router 12 documentada en el Acta 2.
+3. **Web Browser:** se ingresó `www.netflix.com` en el navegador simulado del PC. La página cargó exitosamente mostrando el mensaje "Bienvenido a Netflix - Comunicación Exitosa" (Evidencia 4), confirmando la resolución DNS y la entrega del contenido HTTP. Adicionalmente se verificó la resolución DNS de forma explícita con `nslookup www.netflix.com` desde la línea de comandos de PC0, que devolvió correctamente la IP 172.16.0.10 (Evidencia 6).
 
-**Resultado de la evaluación:** [completar con el resultado final obtenido, ej. "La página cargó exitosamente en ambos dispositivos, confirmando que DHCP, DNS, enrutamiento IP y el servicio HTTP funcionan correctamente en la topología propuesta."]
+**Resultado de la evaluación:** las tres pruebas confirman que la solución funciona correctamente de extremo a extremo: el Ping validó conectividad IP hacia cada segmento de la red (LAN, Router 12 y servidor Netflix), el modo Simulación permitió visualizar el encapsulamiento por capas y detectar/corregir la incidencia del Router 12, y el Web Browser junto con `nslookup` confirmaron que DHCP, DNS, enrutamiento IP y el servicio HTTP funcionan correctamente en la topología propuesta para la familia Smith.
+
+### 9.1 Pruebas repetidas desde el Smartphone (validación del segmento inalámbrico)
+
+Para confirmar que la conectividad no dependía únicamente del segmento cableado, las mismas pruebas se repitieron desde Smartphone0 (conectado por Wi-Fi al router doméstico, IP 192.168.0.100):
+
+- **Ping hacia el gateway (192.168.0.1):** 4 enviados, 4 recibidos, 0% de pérdida, tiempos entre 7 ms y 22 ms (promedio 15 ms), TTL=255.
+- **Ping hacia Router 12 (200.10.10.1):** 4 enviados, 3 recibidos, 1 perdido (25%, primera solicitud expiró por ARP), tiempos entre 16 ms y 20 ms (promedio 18 ms), TTL=254.
+- **Ping hacia el servidor Netflix (172.16.0.10):** 4 enviados, 3 recibidos, 1 perdido (25%, mismo comportamiento de ARP inicial), tiempos entre 4 ms y 32 ms (promedio 19 ms), TTL=126.
+- **Web Browser:** se ingresó `www.netflix.com` desde el navegador del smartphone y la página cargó exitosamente con el mismo mensaje "Bienvenido a Netflix - Comunicación Exitosa" obtenido en el PC.
+
+Estos resultados confirman que tanto el dispositivo cableado (PC0) como el dispositivo inalámbrico (Smartphone0) de la familia Smith logran comunicación exitosa de extremo a extremo con el servicio de Netflix, cumpliendo así el objetivo planteado en la pregunta guía del reto (ver sección 1).
 
 ---
 
 ## 10. Desafíos encontrados
 
-*(Sección a completar por el equipo con base en su experiencia real. Ejemplos de posibles desafíos a documentar:)*
-- [ej. Configuración inicial del rango DHCP generaba conflictos de IP con el gateway.]
-- [ej. El servidor DNS no resolvía correctamente hasta corregir el registro A del dominio.]
-- [ej. Dificultad para visualizar el encapsulamiento completo en modo Simulación con múltiples dispositivos activos.]
-- [ej. Coordinación de horarios del equipo para las sesiones de trabajo conjunto en Packet Tracer.]
+- **Fallo del Router 12 durante el modo Simulación:** al ejecutar las pruebas en modo Simulación, se detectó un fallo en la configuración del Router 12 de la topología. Mariana Tirado Burbano identificó la incidencia durante la ejecución de las pruebas de validación; Juan Sebastián Gonzales Walteros determinó la causa y aplicó el ajuste de configuración correspondiente. Tras la corrección, la red funcionó correctamente en todas las pruebas posteriores (Ping, modo Simulación y Web Browser), como se documenta en el Acta N.º 2.
+- **Pérdida de paquetes en la primera solicitud de Ping hacia cada nuevo destino:** al hacer ping por primera vez hacia el Router 12 (200.10.10.1) y hacia el servidor de Netflix (172.16.0.10), la primera solicitud expiró ("Request timed out") antes de recibir respuesta en los envíos siguientes. Esto corresponde al tiempo que toma la resolución de direcciones (ARP) la primera vez que un dispositivo se comunica con un destino nuevo, y es un comportamiento esperado en Cisco Packet Tracer, no una falla de configuración.
+- Fuera de la incidencia del Router 12 y el comportamiento esperado de ARP en el primer ping, el equipo no reportó otros desafíos técnicos relevantes durante el desarrollo del reto.
 
 ---
 
@@ -212,7 +226,7 @@ Se utilizaron tres herramientas de diagnóstico disponibles en Cisco Packet Trac
 
 ### Herramienta de IA consultada: Claude (Anthropic)
 
-**Enlace de la conversación:** [pegar aquí el enlace compartido de la conversación con Claude]
+**Enlace de la conversación:** https://claude.ai/share/87648611-adcd-420e-82d4-b014160177c4
 
 **Para qué se usó, específicamente:**
 | Uso | Detalle |
@@ -225,7 +239,12 @@ Se utilizaron tres herramientas de diagnóstico disponibles en Cisco Packet Trac
 **Validación de la respuesta de la IA:** el equipo contrastó las explicaciones técnicas generadas (elementos de red, topologías, DHCP, DNS, modelo OSI/TCP-IP) con el material de clase del profesor Juan Manuel Aranda López King, la documentación oficial de Cisco Networking Academy [1] y la bibliografía citada en la sección de referencias. La configuración final en Packet Tracer —direccionamiento IP, rangos DHCP, registros DNS y topología física— fue definida, implementada y verificada directamente por el equipo, ajustando los textos generados a los resultados reales observados en el laboratorio.
 
 ### Otras herramientas de IA
-[Pendiente: si el equipo usó ChatGPT y/o Gemini en alguna parte del proceso, agregar aquí el mismo detalle — enlace/transcripción de la consulta, para qué se usó específicamente, y cómo se validó. Si no se usaron, no es necesario incluir esta subsección, conforme a la nota de la guía de la actividad.]
+
+**Gemini (Google):** *Usado para: consultar si era correcto usar un router directamente en el escenario simulado, o cómo se maneja en la vida real la conexión entre los routers de un hogar y un servidor.*
+
+**ChatGPT (OpenAI):** *Usado para: lograr un mejor entendimiento de la actividad asignada y apoyar la organización adecuada del trabajo del equipo.*
+
+*(El equipo debe agregar aquí el enlace o transcripción de las consultas realizadas a Gemini y ChatGPT, si la guía de la actividad lo exige, siguiendo el mismo formato usado para Claude.)*
 
 ---
 
@@ -247,7 +266,7 @@ Se utilizaron tres herramientas de diagnóstico disponibles en Cisco Packet Trac
 [5] CableLabs, "DOCSIS 3.1 Technology," CableLabs Technical White Paper, Louisville, CO, USA, 2021. Disponible en: https://www.cablelabs.com/technologies/docsis
 
 **Fundamentos teóricos:**
-[6] J. M. Aranda López King, "Material de clase — Fundamentos de Redes y Comunicación de Datos," [nombre de la institución/curso], 2026; complementado con A. S. Tanenbaum y D. J. Wetherall, *Redes de Computadoras*, 5.ª ed. México: Pearson Educación, 2012.
+[6] J. M. Aranda López King, "Material de clase — Fundamentos de Redes y Comunicación de Datos," Redes y Comunicaciones, 2026; complementado con A. S. Tanenbaum y D. J. Wetherall, *Redes de Computadoras*, 5.ª ed. México: Pearson Educación, 2012.
 
 **Declaración de uso de IA:**
 [7] Anthropic, "Claude (AI Assistant)," San Francisco, CA, USA, 2024. [Software]. Disponible en: https://claude.ai
