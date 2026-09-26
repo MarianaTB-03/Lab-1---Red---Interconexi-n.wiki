@@ -7,7 +7,15 @@
 
 ---
 
-## Tabla de contenido
+## Laboratorios del curso
+
+- **Laboratorio 1 — Navegación en Red para la Familia Smith:** documentado en esta misma página (ver Tabla de contenido abajo).
+- **Laboratorio 2 — Redes SOHO y Servicios IPv4:** ver la página dedicada **[Laboratorio 2 — Redes SOHO y Servicios IPv4](Lab-2-Redes-SOHO-y-Servicios-IPv4)**.
+
+---
+
+
+## Tabla de contenido (Laboratorio 1)
 1. [Introducción y planteamiento del reto](#1-introducción-y-planteamiento-del-reto)
 2. [Elementos de red](#2-elementos-de-red)
 3. [Tipos de redes](#3-tipos-de-redes)
