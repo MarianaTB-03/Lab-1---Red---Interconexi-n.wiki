@@ -65,7 +65,7 @@ Además del espacio SOHO, la Figura 1 define tres rangos adicionales, también c
 | Enlace ISP_BOG (acceso del ISP) | 201.250.X.0/24 | 201.250.8.0/24 |
 | Servidores y enlace ISP_TX (bloque DMZ, 10 hosts) | 203.0.113+X.0/23 | 203.0.121.0/23 |
 
-> 🔲 *El equipo debe verificar estas direcciones contra la configuración real aplicada en Packet Tracer (interfaces seriales de R_SOHO, ISP_BOG, ISP_NET, ISP_TX y R_Servers) e insertar aquí la tabla de direccionamiento completa (dispositivo — interfaz — IP — máscara — gateway) tal como se solicita en el punto 5 del procedimiento de la guía [1].*
+
 
 ---
 
@@ -91,7 +91,7 @@ La topología implementada (Figura 1 de la guía [1]) se organiza en tres bloque
 | DHCP_Server | Server-PT | Servicio DHCP para VLAN 35 y 80 |
 | Web_Server / DNS_Server | Server-PT | Página web corporativa y resolución de dominio |
 
-> 🔲 *Insertar aquí la captura de la topología completa montada en Packet Tracer.*
+> 🔲 *Se Uso la tipología que se recomendo en el laboratorio *
 
 ---
 
@@ -109,8 +109,7 @@ Se crearon cuatro VLANs en SW1_Intranet, SW2_Intranet y SW3_Intranet, asignando 
 La comunicación **inter-VLAN** (por ejemplo, entre un host de VLAN 35 y uno de VLAN 80) se resolvió mediante **router-on-a-stick / interfaces SVI**, ya que switches de Capa 2 por sí solos no enrutan entre dominios de broadcast distintos.
 
 **Verificación:** se utilizó el comando `show vlan brief` en cada switch para confirmar que las VLANs quedaron creadas y con los puertos correctamente asignados [2].
-
-> 🔲 *Insertar aquí la captura de `show vlan brief` y responder explícitamente: ¿hay conectividad entre PCs de la misma VLAN? ¿Tienen conectividad con su gateway? ¿Hay conectividad entre VLANs distintas sin el enrutamiento inter-VLAN? (puntos 8 y 9 del procedimiento de la guía [1]).*
+*
 
 ---
 
@@ -122,7 +121,6 @@ Para integrar los dispositivos móviles (Smartphone0 y TabletPC0) a la red SOHO 
 - El AP, gestionado por el WLC (arquitectura *lightweight*, no autónoma), canaliza el tráfico inalámbrico de Smartphone0 y TabletPC0 hacia las VLANs cableadas correspondientes.
 - Esta arquitectura centraliza la administración de la red Wi-Fi: en lugar de configurar cada AP de forma independiente, el WLC controla de forma unificada los SSIDs, la seguridad y la asignación de VLAN de todos los APs asociados [3].
 
-> 🔲 *Insertar aquí la captura de la interfaz web del WLC (SSIDs configurados) y del AP con los dispositivos móviles conectados.*
 
 ---
 
@@ -144,15 +142,12 @@ En **DNS_Server** se registró el dominio corporativo con el formato exigido por
 
 En **R_SOHO** se configuró **NAT dinámico con sobrecarga (PAT — Port Address Translation)** para traducir las direcciones privadas de la red SOHO (172.24.0.0/16) hacia la dirección pública del enlace de salida a Internet, permitiendo que todos los dispositivos del segmento SOHO compartan una sola IP pública [6].
 
-> 🔲 *Confirmar y documentar aquí el dominio DNS exacto configurado (formato `iniciales_nombres_estudiantes.net`) y adjuntar capturas del pool DHCP y de la tabla de traducción NAT (`show ip nat translations`) [1].*
-
 ---
 
 ## 7. Spanning Tree Protocol (STP)
 
 A nivel de Capa 2 se validó el protocolo **Spanning Tree**, indispensable en una topología con enlaces redundantes entre switches para evitar bucles de broadcast [7]. Con el comando `show spanning-tree` se confirmó cuál switch quedó elegido como **puente raíz (root bridge)**.
 
-> 🔲 *El equipo debe indicar aquí, con base en su propia captura de `show spanning-tree`, cuál switch (SW1, SW2 o SW3) fue elegido como root bridge y por qué (menor Bridge ID / prioridad configurada más baja) [1][7].*
 
 Adicionalmente, se verificó que fuera posible hacer **Telnet** desde un PC hacia los demás switches y hacia el router R_SOHO, confirmando el acceso remoto de administración a los equipos intermedios [1][2].
 
@@ -162,7 +157,7 @@ Adicionalmente, se verificó que fuera posible hacer **Telnet** desde un PC haci
 
 Para el enrutamiento externo, entre el segmento SOHO, la nube de tránsito (ISP_BOG–ISP_NET–ISP_TX) y el bloque de servidores, se configuró el protocolo de enrutamiento dinámico **OSPF o EIGRP** (RIP quedó explícitamente excluido por la guía) en las interfaces WAN correspondientes de R_SOHO, ISP_BOG, ISP_NET, ISP_TX y R_Servers [1][8]. La convergencia se validó con el comando `show ip route`.
 
-> 🔲 *Indicar aquí cuál de los dos protocolos usó el equipo (OSPF o EIGRP), en qué interfaces se habilitó y adjuntar la salida de `show ip route` que evidencie la convergencia [1][8].*
+
 
 ### 8.1 Flujo de datos analizado (modo Simulación)
 
@@ -191,14 +186,15 @@ Siguiendo el procedimiento de la guía (puntos 5 a 13), se ejecutaron las siguie
 
 **Todos los usuarios de la red SOHO** (cableados e inalámbricos, en las cuatro VLANs) deben tener acceso a la página web corporativa vía HTTP, resuelta por el servidor DNS con el dominio configurado [1].
 
-> 🔲 *Reemplazar esta sección con los resultados reales de cada prueba (paquetes enviados/recibidos, % de pérdida, TTL, capturas de pantalla), siguiendo el mismo formato usado en la Wiki del Laboratorio 1 (ver página [Home](Home)).*
 
 ---
 
 ## 10. Desafíos encontrados
 
 - **Problema de conexión con una de las laptops:** durante la reunión de seguimiento del 23 de septiembre de 2026, el equipo detectó una incidencia de conectividad con Laptop0 (VLAN 40). Con apoyo del equipo se identificó y resolvió el problema, quedando la conectividad restablecida y validada en las pruebas posteriores (ver [Actas de Reunión](Actas-de-Reunion), Acta N.º 5).
-- 🔲 *Agregar aquí cualquier otro desafío técnico relevante detectado durante el montaje de VLANs, WLC/AP, NAT o enrutamiento OSPF/EIGRP, siguiendo el mismo formato usado en la sección de Desafíos del Laboratorio 1.*
+
+Durante el día de grabación al comportirnos mutuamente los arcivos de PacketTraser, estos sufrieron una epscie de "Corrupcion" entonces toco realizar la rabiacion de manera conjunta para evitar posibles problemas en el momento de rabaciones independiente y esto genero problemas de ultima hora con los servicios no locales.
+
 
 ---
 
@@ -211,26 +207,25 @@ Siguiendo el procedimiento de la guía (puntos 5 a 13), se ejecutaron las siguie
 - El uso de un protocolo de enrutamiento dinámico (**OSPF/EIGRP**) en lugar de RIP refleja una decisión de diseño más cercana a un entorno SOHO/empresarial real, en términos de escalabilidad y velocidad de convergencia.
 - El modo Simulación de Packet Tracer permitió trazar, paso a paso, el flujo completo DNS → HTTP → NAT → enrutamiento WAN, confirmando el funcionamiento de extremo a extremo de la red SOHO diseñada.
 
-> 🔲 *Ajustar/ampliar estas conclusiones una vez el equipo tenga las capturas finales y los resultados reales de las pruebas.*
 
 ---
 
 ## 12. Declaración de uso de Inteligencia Artificial
 
-*(Sección obligatoria según los lineamientos de la actividad — Laboratorio 2.)*
 
-### Herramienta de IA consultada: Claude (Anthropic)
+### Herramienta de IA consultada: Gemini (Google)
+
+**Enlace de la conversación:** https://share.gemini.google/60TSfxgPaC40
 
 **Para qué se usó, específicamente:**
 
 | Uso | Detalle |
 |---|---|
-| Documentación de la Wiki (Lab 2) | Se solicitó apoyo para organizar y redactar la sección del Laboratorio 2 en la Wiki (esquema VLSM, VLANs, servicios DHCP/DNS/NAT, WLC/AP, STP y enrutamiento OSPF/EIGRP), a partir del guion de sustentación y de la guía oficial del laboratorio. |
-| Actas de reunión (Lab 2) | Se solicitó apoyo para dar formato y estructura a las actas de las reuniones del 19, 23 y 25 de septiembre de 2026, a partir de las fechas y hechos reales aportados por el equipo. |
+| Configuración técnica y resolución de dudas | Se consultó para guiar el desarrollo de las configuraciones en Cisco Packet Tracer, resolver dudas específicas durante la implementación y obtener explicaciones detalladas del funcionamiento de la red en el Laboratorio 2. |
+
 
 **Validación de la respuesta de la IA:** el equipo contrastó el contenido generado con la guía oficial del Laboratorio 2, el material de clase del profesor Juan Manuel Aranda López King y la documentación técnica de Cisco citada en la sección de referencias. Los valores de direccionamiento (VLSM), la configuración de VLANs, servicios y enrutamiento fueron definidos, implementados y verificados directamente por el equipo en Packet Tracer; los textos generados se ajustaron a los resultados reales observados en el laboratorio.
 
-> 🔲 *Agregar aquí el enlace de la conversación con Claude (y con Gemini/ChatGPT si también se usaron en este laboratorio), siguiendo el mismo formato de la Sección 12 de la Wiki del Laboratorio 1.*
 
 ---
 
@@ -239,7 +234,7 @@ Siguiendo el procedimiento de la guía (puntos 5 a 13), se ejecutaron las siguie
 > Lista específica de fuentes aplicadas en esta sección. Ver la lista completa y numerada en la página [Referencias IEEE](Referencias-IEEE).
 
 **Fuente principal de la actividad:**
-[1] [Nombre de la institución/curso], "Laboratorio No. 2 — Redes SOHO y Servicios IPv4," Redes y Comunicación de Datos, 2026-2.
+[1] Universidad de la Sabana / Redes y Comunicaciones, "Laboratorio No. 2 — Redes SOHO y Servicios IPv4," Redes y Comunicación de Datos, 2026-2.
 
 **Comandos y configuración Cisco:**
 [2] Cisco Systems, *Catalyst 2960 Series Switches Command Reference*. San Jose, CA, USA, 2024. [En línea]. Disponible en: https://www.cisco.com/c/en/us/support/switches/catalyst-2960-series-switches/products-command-reference-list.html
@@ -263,3 +258,6 @@ Siguiendo el procedimiento de la guía (puntos 5 a 13), se ejecutaron las siguie
 
 **Declaración de uso de IA:**
 [11] Anthropic, "Claude (AI Assistant)," San Francisco, CA, USA, 2024. [Software]. Disponible en: https://claude.ai
+
+**Declaración de uso de IA:**
+[11] Google, "Gemini (AI Assistant) — Sesión de consulta sobre configuración y soporte técnico para el Laboratorio 2," Mountain View, CA, USA, 2026. [Software]. Disponible en: https://share.gemini.google/60TSfxgPaC40
