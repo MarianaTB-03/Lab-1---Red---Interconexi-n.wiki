@@ -1,283 +1,648 @@
-# Wiki del Proyecto: Navegación en Red para la Familia Smith
+# Actas de Reunión
 
-**Equipo:** Mariana Tirado Burbano, Juan Sebastián Gonzales Walteros, Camilo Andrés Moncada Vásquez
-**Curso / Actividad:** Redes y Comunicaciones
-**Fecha de entrega:** 14/08/2026
-**Repositorio:** https://github.com/MarianaTB-03/Lab-1---Red---Interconexi-n.git
-
----
-
-## Laboratorios del curso
-
-- **Laboratorio 1 — Navegación en Red para la Familia Smith:** documentado en esta misma página (ver Tabla de contenido abajo).
-- **Laboratorio 2 — Redes SOHO y Servicios IPv4:** ver la página dedicada **[Laboratorio 2 — Redes SOHO y Servicios IPv4](Lab-2-Redes-SOHO-y-Servicios-IPv4)**.
-- **Proyecto Final — Diseño e Implementación de una Red Empresarial:** ver la página dedicada **[Proyecto Final — Red Empresarial](Lab-3-Proyecto-Final-Red-Empresarial)**.
-
----
-
-
-## Tabla de contenido (Laboratorio 1)
-1. [Introducción y planteamiento del reto](#1-introducción-y-planteamiento-del-reto)
-2. [Elementos de red](#2-elementos-de-red)
-3. [Tipos de redes](#3-tipos-de-redes)
-4. [Topologías de red evaluadas](#4-topologías-de-red-evaluadas)
-5. [Arquitectura de la solución](#5-arquitectura-de-la-solución)
-6. [Servicios de red: DHCP y DNS](#6-servicios-de-red-dhcp-y-dns)
-7. [Modelos y protocolos: OSI y TCP/IP](#7-modelos-y-protocolos-osi-y-tcpip)
-8. [Implementación en Cisco Packet Tracer](#8-implementación-en-cisco-packet-tracer)
-9. [Evaluación de la comunicación](#9-evaluación-de-la-comunicación)
-10. [Desafíos encontrados](#10-desafíos-encontrados)
-11. [Conclusiones](#11-conclusiones)
-12. [Declaración de uso de Inteligencia Artificial](#12-declaración-de-uso-de-inteligencia-artificial)
-13. [Referencias (IEEE)](#13-referencias-ieee)
-
----
-
-## 1. Introducción y planteamiento del reto
-
-Juanita Smith y su familia desean navegar el sitio web de Netflix desde distintos dispositivos —computador personal y teléfono celular— dentro de su hogar. El objetivo de este proyecto es responder, desde el rol de consultores en redes y comunicación de datos, la siguiente pregunta:
-
-> ¿Cuál es la topología de red que permite integrar dispositivos con servicios en la nube, y cómo se demuestra técnicamente que la comunicación de datos entre ellos es exitosa, utilizando Cisco Packet Tracer?
-
-Para resolverla, se diseñó una red doméstica LAN/WLAN, se simuló la conexión a Internet mediante el objeto Cloud-PT, y se representó el centro de datos de Netflix como servidor remoto. La solución se implementó y validó en Cisco Packet Tracer.
-
----
-
-## 2. Elementos de red
-
-| Elemento | Rol en la solución | Ubicación en la topología |
-|---|---|---|
-| PC de escritorio (PC-PT, "PC0") | Nodo final cableado de la familia Smith | Red LAN doméstica |
-| Smartphone (SMARTPHONE-PT, "Smartphone0") | Nodo final inalámbrico de la familia Smith | Red WLAN doméstica |
-| Router / Access Point doméstico (HomeRouter-PT-AC, "Wireless Router0") | Switch para el segmento cableado + punto de acceso Wi-Fi + puerta de enlace hacia Internet | Centro de la topología en estrella del hogar |
-| Cable Modem (Cable-Modem-PT, "Cable Modem0") | Dispositivo de acceso HFC/DOCSIS que conecta el router doméstico con la red del proveedor de servicios | Entre el router doméstico y la nube (Cloud-PT) |
-| Cloud-PT ("Cloud 1") | Simula el proveedor de servicios de Internet (ISP) y el enrutamiento entre redes distintas | Enlace entre el hogar y el data center |
-| Router de borde de Netflix (Router 2911, "Router 12") | Punto de entrada/salida de la red del proveedor de contenido | Frontera del data center de Netflix |
-| Servidor DNS y Web (Server-PT, "Netflix server") | Resuelve nombres de dominio a direcciones IP y atiende las solicitudes del navegador de los Smith | Data center de Netflix |
-
-Cada uno de estos elementos cumple una función distinta dentro del modelo cliente-servidor: los nodos finales generan las solicitudes, los dispositivos intermedios (router, AP) las encaminan, y los servidores (DNS, Web) las resuelven y responden [6].
-
----
-
-## 3. Tipos de redes
-
-- **LAN (Red de Área Local):** cubre el segmento cableado del hogar de los Smith —el PC conectado directamente al router—. Es una red de cobertura reducida y alta velocidad, propia de un solo hogar u oficina [6].
-- **WLAN (Red de Área Local Inalámbrica):** cubre la conexión del smartphone al mismo router mediante conexión inalámbrica [6]. Comparte la misma red lógica que la LAN, pero usa un medio de transmisión distinto (radiofrecuencia en vez de cable).
-- **WAN (Red de Área Amplia):** representa la conexión entre el hogar de los Smith e Internet, y de Internet hacia el data center remoto de Netflix, a través del acceso HFC/DOCSIS del proveedor [5]. En el laboratorio, esta WAN pública se simula con el objeto Cloud-PT de Packet Tracer [1][2], ya que modelar el Internet real no es el objetivo del ejercicio, sino representar su función de enrutamiento entre redes distantes.
-
-**Justificación de la combinación elegida:** el escenario de los Smith es de acceso residencial a Internet, no una red corporativa privada. Por eso la solución combina LAN (para el PC), WLAN (para el celular) y una WAN pública simulada (Cloud-PT) para llegar hasta el servidor remoto de Netflix.
-
----
-
-## 4. Topologías de red evaluadas
-
-Se evaluaron cuatro topologías físicas candidatas para el segmento doméstico:
-
-| Topología | Ventajas | Desventajas | ¿Aplica al caso? |
-|---|---|---|---|
-| Bus | Bajo costo de cableado | Un solo cable compartido es cuello de botella y punto único de falla para toda la red | No |
-| Anillo | Tráfico predecible | La falla de un enlace o nodo puede interrumpir la comunicación de todos los demás | No |
-| Malla | Máxima redundancia | Excesiva para 2-3 dispositivos domésticos; alto costo de cableado/configuración | No |
-| **Estrella** | Escalable, aislamiento de fallas (un dispositivo caído no afecta a los demás), es el modelo real de una red Wi-Fi doméstica | Depende de la disponibilidad del nodo central | **Sí — seleccionada** |
-
-**Topología seleccionada: Estrella.** El router/access point doméstico actúa como nodo central que conecta al PC (por cable) y al smartphone (por Wi-Fi). Esta topología es la que efectivamente usan los hogares con acceso residencial a Internet, y permite agregar nuevos dispositivos de la familia sin rediseñar la red [6].
-
----
-
-## 5. Arquitectura de la solución
-
-La arquitectura completa combina dos topologías conectadas mediante una red pública simulada:
-
-```
-[PC Smith] ---(cable)---\
-                          >--- [Router/AP doméstico] ---(HFC)--- [Cable Modem] ---(WAN)--- [Cloud-PT] ---(WAN)--- [Router 12 / borde Netflix] --- [Servidor DNS/Web Netflix]
-[Smartphone Smith] --(Wi-Fi)--/
-```
-
-- **Segmento hogar (estrella):** PC y smartphone conectados al router/AP doméstico.
-- **Segmento de interconexión (Cloud-PT):** representa el Internet público y el enrutamiento entre el hogar y el proveedor de contenido.
-- **Segmento data center Netflix:** router de borde, servidor DNS y servidor web, atendiendo las solicitudes que llegan desde el hogar.
-
-Esta arquitectura sigue un modelo **cliente-servidor**: los dispositivos de los Smith son clientes que solicitan contenido, y la infraestructura de Netflix actúa como servidor que lo entrega, mediado por los servicios DNS y por el enrutamiento IP a través de la nube [1][2].
-
-### 5.1 Direccionamiento privado y NAT
-
-Dentro del hogar, el PC y el smartphone reciben direcciones IP privadas dentro de los rangos reservados para redes internas. Estas direcciones no son enrutables directamente en Internet, por lo que el router doméstico realiza **Network Address Translation (NAT)**, traduciendo el direccionamiento privado de la LAN/WLAN a una dirección pública antes de enviar el tráfico hacia el proveedor de acceso, siguiendo la configuración de referencia de Cisco para NAT [4]. Este mecanismo es el que permite que múltiples dispositivos del hogar compartan una sola conexión pública hacia Internet y, finalmente, hacia el data center de Netflix.
-
----
-
-## 6. Servicios de red: DHCP y DNS
-
-### DHCP (Dynamic Host Configuration Protocol)
-El router doméstico se configuró como servidor DHCP para asignar automáticamente a cada dispositivo que se conecta:
-- Dirección IP
-- Máscara de subred
-- Puerta de enlace predeterminada (gateway)
-- Dirección del servidor DNS
-
-Esto elimina la necesidad de que Juanita Smith configure manualmente la red en cada dispositivo nuevo que se conecte al hogar, siguiendo la guía de configuración oficial de Cisco [3].
-
-**Configuración usada en el laboratorio:**
-- Rango de direcciones: pool dentro de 192.168.0.0/24 — direcciones observadas asignadas: PC0 = 192.168.0.101, Smartphone0 = 192.168.0.100 (confirmado en las ventanas "IP Configuration" de ambos dispositivos)
-- Gateway: 192.168.0.1
-- DNS: 172.16.0.10
-
-### DNS (Domain Name System)
-Cuando el navegador del PC o del celular solicita "netflix.com", ese nombre debe traducirse a una dirección IP para que el enrutamiento sea posible. El servidor DNS configurado en la topología resuelve ese nombre hacia la IP del servidor Netflix simulado [6].
-
-**Registro DNS configurado:**
-- Dominio: netflix.com
-- IP asociada: 172.16.0.10 (confirmado mediante `nslookup www.netflix.com` desde PC0, ver Evidencia 6)
-
----
-
-## 7. Modelos y protocolos: OSI y TCP/IP
-
-El modelo OSI (Open Systems Interconnection) describe la comunicación de red en siete capas conceptuales, mientras que el conjunto de protocolos TCP/IP es su implementación práctica, organizada en cuatro capas (aplicación, transporte, Internet y acceso a la red) [6].
-
-En el flujo de navegación de la familia Smith hacia Netflix:
-
-| Capa (TCP/IP) | Capa equivalente (OSI) | Protocolo/función en este proyecto |
-|---|---|---|
-| Aplicación | Aplicación, Presentación, Sesión | HTTP/HTTPS (solicitud del navegador), DNS (resolución de nombre) |
-| Transporte | Transporte | TCP — establece la conexión confiable entre el cliente y el servidor Netflix [6] |
-| Internet | Red | IP — direccionamiento y enrutamiento de paquetes entre el hogar, la nube y el data center, sobre direccionamiento privado con NAT [4][6] |
-| Acceso a la red | Enlace de datos, Física | Ethernet (segmento cableado) y enlace inalámbrico (segmento Wi-Fi), sobre el acceso HFC/DOCSIS del proveedor [5] |
-
-Cada dispositivo intermedio (router doméstico, nube, router de borde) procesa la información hasta la capa de red para tomar decisiones de enrutamiento, mientras que los extremos (PC/celular y servidor) procesan hasta la capa de aplicación. Esta segmentación por capas es lo que Packet Tracer permite visualizar en modo Simulación, mostrando cómo se agregan y retiran encabezados en cada salto.
-
----
-
-## 8. Implementación en Cisco Packet Tracer
-
-**Dispositivos utilizados:**
-- Router/AP doméstico: HomeRouter-PT-AC ("Wireless Router0")
-- PC de escritorio: PC-PT ("PC0")
-- Smartphone: SMARTPHONE-PT ("Smartphone0")
-- Cable Modem: Cable-Modem-PT ("Cable Modem0")
-- 1 objeto Cloud-PT ("Cloud 1")
-- Router de borde Netflix: Router 2911 ("Router 12")
-- Servidor DNS y Web Netflix: Server-PT ("Netflix server")
-
-**Direccionamiento IP:**
-
-| Dispositivo | Dirección IP | Máscara | Gateway |
-|---|---|---|---|
-| PC Smith (PC0) | 192.168.0.101 (DHCP) | 255.255.255.0 | 192.168.0.1 |
-| Smartphone Smith (Smartphone0) | 192.168.0.100 (DHCP, interfaz Wireless0) | 255.255.255.0 | 192.168.0.1 |
-| Router doméstico (interfaz LAN/WLAN) | 192.168.0.1 | 255.255.255.0 | — |
-| Cable Modem0 | Dispositivo de capa de acceso (bridge HFC, sin IP configurable) | — | — |
-| Router 12 / borde Netflix (Router 2911) | 200.10.10.1 | 255.255.255.0 | — |
-| Servidor DNS / Web Netflix (Server-PT) | 172.16.0.10 | 255.255.0.0 | 200.10.10.1 |
-
-*Nota: el servidor DNS y el servidor Web de Netflix responden desde la misma IP (172.16.0.10) en esta implementación, confirmado por `nslookup` (Evidencia 6) y por el resultado del `ping` (Evidencia 3). El Router 12 (200.10.10.1, modelo Cisco 2911) es el router de borde de Netflix, confirmado por el equipo.*
-
-**Pasos de configuración realizados:**
-1. Se instaló el router doméstico y se habilitó el servicio DHCP con el rango de direcciones indicado.
-2. Se configuró el Access Point / SSID Wi-Fi para el segmento WLAN.
-3. Se conectó el router doméstico al objeto Cloud-PT mediante la interfaz WAN.
-4. Del otro extremo de la nube se conectó el router de borde de Netflix.
-5. Se instaló y configuró el servidor DNS con el registro `netflix.com` apuntando a la IP del servidor web.
-6. Se instaló el servidor web/HTTP que representa el contenido de Netflix.
-7. Se verificó que cada dispositivo recibiera su configuración IP correctamente vía DHCP.
-
-*(Capturas de pantalla de la topología completa deben insertarse aquí en la Wiki final. Las evidencias de conectividad y funcionamiento de servicios ya se incluyen en la sección 9.)*
-
----
-
-## 9. Evaluación de la comunicación
-
-Se utilizaron tres herramientas de diagnóstico disponibles en Cisco Packet Tracer, ejecutadas desde PC0:
-
-1. **Ping (ICMP):**
-   - Hacia el gateway de la LAN (192.168.0.1): 4 paquetes enviados, 4 recibidos, 0% de pérdida, tiempos <1 ms, TTL=255 — conectividad local confirmada (Evidencia 1).
-   - Hacia el Router 12 (200.10.10.1): 4 paquetes enviados, 3 recibidos, 1 perdido (25% de pérdida — la primera solicitud expiró por resolución ARP inicial, comportamiento esperado en Packet Tracer), tiempos entre 1 ms y 14 ms, TTL=254 — conectividad hacia la red intermedia confirmada (Evidencia 2).
-   - Hacia el servidor de Netflix (172.16.0.10): 4 paquetes enviados, 3 recibidos, 1 perdido (25%, mismo comportamiento de ARP inicial), tiempos de 1 ms, TTL=126 — conectividad de extremo a extremo hasta el data center simulado de Netflix confirmada (Evidencia 3).
-2. **Modo Simulación:** se rastreó el PDU generado por el navegador desde el PC, observando su encapsulamiento en cada capa (aplicación → transporte → red → enlace) y su desencapsulamiento en cada salto hasta llegar al servidor. Durante esta prueba se detectó y corrigió la incidencia del Router 12 documentada en el Acta 2.
-3. **Web Browser:** se ingresó `www.netflix.com` en el navegador simulado del PC. La página cargó exitosamente mostrando el mensaje "Bienvenido a Netflix - Comunicación Exitosa" (Evidencia 4), confirmando la resolución DNS y la entrega del contenido HTTP. Adicionalmente se verificó la resolución DNS de forma explícita con `nslookup www.netflix.com` desde la línea de comandos de PC0, que devolvió correctamente la IP 172.16.0.10 (Evidencia 6).
-
-**Resultado de la evaluación:** las tres pruebas confirman que la solución funciona correctamente de extremo a extremo: el Ping validó conectividad IP hacia cada segmento de la red (LAN, Router 12 y servidor Netflix), el modo Simulación permitió visualizar el encapsulamiento por capas y detectar/corregir la incidencia del Router 12, y el Web Browser junto con `nslookup` confirmaron que DHCP, DNS, enrutamiento IP y el servicio HTTP funcionan correctamente en la topología propuesta para la familia Smith.
-
-### 9.1 Pruebas repetidas desde el Smartphone (validación del segmento inalámbrico)
-
-Para confirmar que la conectividad no dependía únicamente del segmento cableado, las mismas pruebas se repitieron desde Smartphone0 (conectado por Wi-Fi al router doméstico, IP 192.168.0.100):
-
-- **Ping hacia el gateway (192.168.0.1):** 4 enviados, 4 recibidos, 0% de pérdida, tiempos entre 7 ms y 22 ms (promedio 15 ms), TTL=255.
-- **Ping hacia Router 12 (200.10.10.1):** 4 enviados, 3 recibidos, 1 perdido (25%, primera solicitud expiró por ARP), tiempos entre 16 ms y 20 ms (promedio 18 ms), TTL=254.
-- **Ping hacia el servidor Netflix (172.16.0.10):** 4 enviados, 3 recibidos, 1 perdido (25%, mismo comportamiento de ARP inicial), tiempos entre 4 ms y 32 ms (promedio 19 ms), TTL=126.
-- **Web Browser:** se ingresó `www.netflix.com` desde el navegador del smartphone y la página cargó exitosamente con el mismo mensaje "Bienvenido a Netflix - Comunicación Exitosa" obtenido en el PC.
-
-Estos resultados confirman que tanto el dispositivo cableado (PC0) como el dispositivo inalámbrico (Smartphone0) de la familia Smith logran comunicación exitosa de extremo a extremo con el servicio de Netflix, cumpliendo así el objetivo planteado en la pregunta guía del reto (ver sección 1).
-
----
-
-## 10. Desafíos encontrados
-
-- **Fallo del Router 12 durante el modo Simulación:** al ejecutar las pruebas en modo Simulación, se detectó un fallo en la configuración del Router 12 de la topología. Mariana Tirado Burbano identificó la incidencia durante la ejecución de las pruebas de validación; Juan Sebastián Gonzales Walteros determinó la causa y aplicó el ajuste de configuración correspondiente. Tras la corrección, la red funcionó correctamente en todas las pruebas posteriores (Ping, modo Simulación y Web Browser), como se documenta en el Acta N.º 2.
-- **Pérdida de paquetes en la primera solicitud de Ping hacia cada nuevo destino:** al hacer ping por primera vez hacia el Router 12 (200.10.10.1) y hacia el servidor de Netflix (172.16.0.10), la primera solicitud expiró ("Request timed out") antes de recibir respuesta en los envíos siguientes. Esto corresponde al tiempo que toma la resolución de direcciones (ARP) la primera vez que un dispositivo se comunica con un destino nuevo, y es un comportamiento esperado en Cisco Packet Tracer, no una falla de configuración.
-- Fuera de la incidencia del Router 12 y el comportamiento esperado de ARP en el primer ping, el equipo no reportó otros desafíos técnicos relevantes durante el desarrollo del reto.
-
----
-
-## 11. Conclusiones
-
-- La topología en estrella resultó la más adecuada para el escenario doméstico de los Smith, por su escalabilidad y tolerancia a fallas individuales de dispositivo.
-- La combinación de LAN, WLAN y una WAN pública simulada (Cloud-PT) permite representar de forma realista cómo un hogar accede a servicios en la nube como Netflix.
-- Los servicios DHCP y DNS son indispensables para que la experiencia del usuario final sea transparente: sin configuración manual y usando nombres de dominio en vez de direcciones IP.
-- El modelo OSI/TCP-IP no es solo un marco teórico: Packet Tracer permitió comprobar, capa por capa, cómo viaja realmente la información desde el navegador del usuario hasta el servidor remoto.
-- Las pruebas de Ping, el modo Simulación y el Web Browser, en conjunto, ofrecen una validación completa —conectividad, trazabilidad por capas, y funcionalidad de aplicación— de que la solución propuesta cumple el objetivo del reto.
-
----
-
-## 12. Declaración de uso de Inteligencia Artificial
-
-*(Sección obligatoria según los lineamientos de la actividad, dado que el equipo utilizó una herramienta de IA durante el desarrollo del reto.)*
-
-### Herramienta de IA consultada: Claude (Anthropic)
-
-**Enlace de la conversación:** https://claude.ai/share/87648611-adcd-420e-82d4-b014160177c4
-
-**Para qué se usó, específicamente:**
-| Uso | Detalle |
+| Entrega | Actas |
 |---|---|
-| Guion del video de presentación | Se solicitó apoyo para estructurar el guion de 5 minutos en tres bloques (uno por integrante), asegurando que cubriera elementos de red, topología, arquitectura/servicios y evaluación técnica dentro del tiempo asignado. |
-| Documentación de la Wiki | Se solicitó apoyo para organizar y redactar el borrador de las secciones de la Wiki (elementos de red, tipos de redes, topologías, arquitectura, servicios DHCP/DNS, modelo OSI/TCP-IP), a partir del enunciado oficial del reto. |
-| Actas de reunión | Se solicitó apoyo para dar formato y estructura profesional a las actas de inicio, seguimiento y cierre, a partir de las fechas y hechos reales aportados por el equipo. |
-| Depuración de bibliografía | Se solicitó apoyo para revisar la lista de referencias IEEE ya recopilada por el equipo, eliminar fuentes redundantes o no directamente aplicables, y verificar que las citas conservadas incluyeran enlace de acceso. |
+| Laboratorio 1 — Reto: Navegación en Red para la Familia Smith | Actas 1, 2 y 3 |
+| Laboratorio 2 — Redes SOHO y Servicios IPv4 | Actas 1, 2 y 3 |
+| Proyecto Final — Diseño e Implementación de una Red Empresarial | Actas 1, 2 y 3 |
 
-**Validación de la respuesta de la IA:** el equipo contrastó las explicaciones técnicas generadas (elementos de red, topologías, DHCP, DNS, modelo OSI/TCP-IP) con el material de clase del profesor Juan Manuel Aranda López King, la documentación oficial de Cisco Networking Academy [1] y la bibliografía citada en la sección de referencias. La configuración final en Packet Tracer —direccionamiento IP, rangos DHCP, registros DNS y topología física— fue definida, implementada y verificada directamente por el equipo, ajustando los textos generados a los resultados reales observados en el laboratorio.
-
-### Otras herramientas de IA
-
-**Gemini (Google):** *Usado para: consultar si era correcto usar un router directamente en el escenario simulado, o cómo se maneja en la vida real la conexión entre los routers de un hogar y un servidor.*
-
-**ChatGPT (OpenAI):** *Usado para: lograr un mejor entendimiento de la actividad asignada y apoyar la organización adecuada del trabajo del equipo.*
-
-*(El equipo debe agregar aquí el enlace o transcripción de las consultas realizadas a Gemini y ChatGPT, si la guía de la actividad lo exige, siguiendo el mismo formato usado para Claude.)*
+Cada entrega tiene su propia numeración de actas (1 a 3).
 
 ---
 
-## 13. Referencias (IEEE)
+# LABORATORIO 1 — Reto: Navegación en Red para la Familia Smith (Actas 1 a 3)
 
-> Lista depurada a las fuentes directamente aplicadas en esta Wiki. La lista completa y comentada, con enlace de acceso a cada fuente, está disponible en el archivo `Referencias_IEEE_Laboratorio_Redes.md` del repositorio.
+**Equipo:**
+- Mariana Tirado Burbano — ID: 0000343783
+- Juan Sebastián Gonzales Walteros — ID: 0000342821
+- Camilo Andrés Moncada Vásquez — ID: 0000343553
 
-**Fuente principal de la actividad:**
-[1] Cisco Networking Academy (NetAcad), "Cisco Packet Tracer — Actividad de laboratorio asignada," Cisco Systems, Inc., San Jose, CA, USA, 2024. [En línea]. Disponible en: https://www.netacad.com/learning-collections/cisco-packet-tracer?courseLang=en-US&classId=c6e095fc-d98e-4615-8814-e6323b4594d8&assignmentId=c78b4224-ca69-4323-8e40-b5b5b42b6b90&submissionId=d07fde14-5860-306a-dce0-f3fd9defa75e
+**Proyecto:** Diseño y validación de red doméstica HFC con acceso a servicios en la nube (Netflix), Cisco Packet Tracer
+**Fuente de la actividad:** [1] Cisco Networking Academy (NetAcad) — https://www.netacad.com/learning-collections/cisco-packet-tracer?courseLang=en-US&classId=c6e095fc-d98e-4615-8814-e6323b4594d8&assignmentId=c78b4224-ca69-4323-8e40-b5b5b42b6b90&submissionId=d07fde14-5860-306a-dce0-f3fd9defa75e
 
-**Software y documentación técnica:**
-[2] Cisco Systems, *Cisco Packet Tracer* (v8.2.2). San Jose, CA, USA, 2024. [Software]. Disponible en: https://www.netacad.com/courses/packet-tracer
+---
 
-[3] Cisco Systems, *DHCP Configuration Guide, Cisco IOS Release 15M&T*. San Jose, CA, USA, 2024. [En línea]. Disponible en: https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipaddr_dhcp/configuration/15-mt/dhcp-15-mt-book.html
+## ACTA N.º 1 — REUNIÓN DE INICIO (KICK-OFF, LAB. 1)
 
-[4] Cisco Systems, *IP Addressing: NAT Configuration Guide, Cisco IOS XE Release 17*. San Jose, CA, USA, 2024. [En línea]. Disponible en: https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipaddr_nat/configuration/xe-17/nat-xe-17-book.html
+### 1.1 Datos generales
 
-**Arquitectura de acceso HFC:**
-[5] CableLabs, "DOCSIS 3.1 Technology," CableLabs Technical White Paper, Louisville, CO, USA, 2021. Disponible en: https://www.cablelabs.com/technologies/docsis
+| Campo | Detalle |
+|---|---|
+| N.º de acta | 01 |
+| Fecha | Viernes 7 de agosto de 2026 |
+| Modalidad / lugar | Virtual – Google Meet |
+| Moderador de la reunión | El equipo (moderación conjunta) |
+| Encargado del acta | Camilo Andrés Moncada Vásquez |
 
-**Fundamentos teóricos:**
-[6] J. M. Aranda López King, "Material de clase — Fundamentos de Redes y Comunicación de Datos," Redes y Comunicaciones, 2026; complementado con A. S. Tanenbaum y D. J. Wetherall, *Redes de Computadoras*, 5.ª ed. México: Pearson Educación, 2012.
+### 1.2 Asistencia
 
-**Declaración de uso de IA:**
-[7] Anthropic, "Claude (AI Assistant)," San Francisco, CA, USA, 2024. [Software]. Disponible en: https://claude.ai
+| Integrante | Rol asignado en el proyecto | Asistió |
+|---|---|---|
+| Mariana Tirado Burbano | Ejecución de pruebas de la red; apoyo en la elaboración de la Wiki y de las actas | Sí |
+| Juan Sebastián Gonzales Walteros | Investigación de topología y diseño de la red | Sí |
+| Camilo Andrés Moncada Vásquez | Elaboración de la Wiki, las actas y la bibliografía correspondiente | Sí |
 
-*(Ver la lista completa y numerada en `Referencias_IEEE_Laboratorio_Redes.md` para todas las fuentes citadas, incluyendo las de la sección de servicios, plataforma de trabajo y ética del uso de IA.)*
+### 1.3 Objetivo de la reunión
+Dar inicio formal al desarrollo del reto de navegación en red para la familia Smith: comprender el alcance de la actividad, repartir roles, y definir el plan de trabajo hasta la entrega final.
+
+### 1.4 Agenda / desarrollo de la reunión
+
+| # | Tema tratado | Responsable de la exposición |
+|---|---|---|
+| 1 | Lectura y análisis conjunto del enunciado oficial del reto y de la pregunta guía | Los tres integrantes |
+| 2 | Discusión de los elementos y tipos de red aplicables al escenario (LAN, WLAN, WAN, acceso HFC) | Juan Sebastián Gonzales Walteros |
+| 3 | Lluvia de ideas sobre topologías candidatas (bus, anillo, malla, estrella) y preselección de la topología en estrella como la más adecuada | Juan Sebastián Gonzales Walteros |
+| 4 | Definición de los entregables finales exigidos por la actividad: video (5 min), Wiki en Bitbucket/GitHub, actas de reunión | Camilo Andrés Moncada Vásquez |
+| 5 | Distribución de roles y responsabilidades dentro del equipo | Los tres integrantes |
+
+### 1.5 Distribución de roles (acuerdo formal)
+
+| Integrante | Responsabilidad principal |
+|---|---|
+| Juan Sebastián Gonzales Walteros | Investigar la topología y liderar el diseño técnico de la red (elementos, tipos de red, topología, arquitectura) en Cisco Packet Tracer |
+| Mariana Tirado Burbano | Ejecutar las pruebas de validación de la red (Ping, modo Simulación, Web Browser) y apoyar la redacción de la Wiki y de las actas |
+| Camilo Andrés Moncada Vásquez | Elaborar y mantener la Wiki, las actas de reunión y la bibliografía IEEE correspondiente |
+
+### 1.6 Decisiones tomadas
+- Se adopta la **topología en estrella** como base de diseño para el segmento doméstico de la red.
+- Se define el uso de **Cisco Packet Tracer** como herramienta de simulación e implementación.
+- Se acuerda documentar el trabajo en una **Wiki de Bitbucket/GitHub**, con referencias en formato IEEE.
+- Se formaliza la distribución de roles descrita en el numeral 1.5.
+- Se acuerda calendarizar una reunión de seguimiento antes de la reunión de cierre.
+
+### 1.7 Acuerdos y tareas asignadas
+
+| Tarea | Responsable | Fecha compromiso | Estado |
+|---|---|---|---|
+| Investigar y diseñar la topología y arquitectura de la red (LAN/WLAN, Cloud-PT, acceso HFC) | Juan Sebastián Gonzales Walteros | 10/08/2026 | Completada |
+| Preparar el plan de pruebas de conectividad y validación | Mariana Tirado Burbano | 10/08/2026 | Completada |
+| Crear repositorio Bitbucket/GitHub y estructura inicial de la Wiki | Camilo Andrés Moncada Vásquez | 10/08/2026 | Completada |
+| Recopilar bibliografía preliminar en formato IEEE | Camilo Andrés Moncada Vásquez | 10/08/2026 | Completada |
+
+### 1.8 Próxima reunión
+Lunes 10 de agosto de 2026 — Reunión de seguimiento, para revisar avance de la implementación en Packet Tracer y las pruebas de conectividad.
+
+### 1.9 Firmas / confirmación de asistencia
+- Mariana Tirado Burbano: ___________________
+- Juan Sebastián Gonzales Walteros: ___________________
+- Camilo Andrés Moncada Vásquez: ___________________
+
+---
+
+## ACTA N.º 2 — REUNIÓN DE SEGUIMIENTO (LAB. 1)
+
+### 2.1 Datos generales
+
+| Campo | Detalle |
+|---|---|
+| N.º de acta | 02 |
+| Fecha | Lunes 10 de agosto de 2026 |
+| Modalidad / lugar | Virtual – Google Meet |
+| Moderador de la reunión | El equipo (moderación conjunta) |
+| Encargado del acta | Camilo Andrés Moncada Vásquez |
+
+### 2.2 Asistencia
+
+| Integrante | Asistió |
+|---|---|
+| Mariana Tirado Burbano | Sí |
+| Juan Sebastián Gonzales Walteros | Sí |
+| Camilo Andrés Moncada Vásquez | Sí |
+
+### 2.3 Objetivo de la reunión
+Revisar el avance de la implementación técnica en Cisco Packet Tracer y ejecutar las pruebas correspondientes de la red ya configurada.
+
+### 2.4 Revisión de tareas de la reunión anterior (Acta 1)
+
+| Tarea | Responsable | Estado |
+|---|---|---|
+| Investigar y diseñar la topología y arquitectura de la red | Juan Sebastián Gonzales Walteros | Completada |
+| Preparar el plan de pruebas de conectividad y validación | Mariana Tirado Burbano | Completada |
+| Crear repositorio Bitbucket/GitHub y estructura inicial de la Wiki | Camilo Andrés Moncada Vásquez | Completada |
+| Recopilar bibliografía preliminar en formato IEEE | Camilo Andrés Moncada Vásquez | Completada |
+
+### 2.5 Agenda / desarrollo de la reunión
+
+| # | Tema tratado | Detalle |
+|---|---|---|
+| 1 | Configuración completa de la red | Para esta fecha, toda la configuración de la red quedó lista: router doméstico, PC, smartphone, DHCP, DNS, Cloud-PT y red de Netflix montados en Packet Tracer. |
+| 2 | Ejecución de las pruebas correspondientes | Mariana Tirado Burbano ejecutó las pruebas de validación planeadas: Ping de conectividad extremo a extremo y verificación del modo Simulación. |
+| 3 | **Incidencia técnica detectada y resuelta** | Durante el modo Simulación se presentó un **fallo con el Router 12** de la topología. Juan Sebastián Gonzales Walteros identificó la causa y realizó el ajuste de configuración correspondiente; tras la corrección, la red funcionó correctamente en todas las pruebas posteriores. |
+| 4 | Revisión del avance de la documentación en la Wiki | Estado de las secciones ya redactadas por Camilo Andrés Moncada Vásquez frente a las pendientes. |
+
+### 2.6 Decisiones tomadas
+- Se da por validada la configuración de la red, incluyendo la corrección aplicada al Router 12.
+- Se acuerda documentar en la Wiki las pruebas realizadas (Ping y modo Simulación), incluyendo la incidencia del Router 12 y su solución, como parte de la sección de desafíos encontrados.
+- Se acuerda avanzar en paralelo con el guion del video de presentación y con la redacción final de la Wiki.
+
+### 2.7 Incidencias registradas
+
+| Incidencia | Detectada por | Resuelta por | Resultado |
+|---|---|---|---|
+| Fallo del Router 12 durante el modo Simulación | Mariana Tirado Burbano (durante las pruebas) | Juan Sebastián Gonzales Walteros | Corregido; la red funcionó correctamente en las pruebas posteriores |
+
+### 2.8 Acuerdos y tareas asignadas
+
+| Tarea | Responsable | Fecha compromiso | Estado |
+|---|---|---|---|
+| Documentar en la Wiki las pruebas realizadas y la incidencia del Router 12 | Camilo Andrés Moncada Vásquez | 13/08/2026 | Completada |
+| Completar la validación con Web Browser (`netflix.com`) | Mariana Tirado Burbano | 13/08/2026 | Completada |
+| Redactar secciones técnicas restantes de la Wiki | Camilo Andrés Moncada Vásquez | 13/08/2026 | Completada |
+| Elaborar el guion del video de presentación | Los tres integrantes | 13/08/2026 | Completada |
+
+### 2.9 Próxima reunión
+Jueves 13 de agosto de 2026 — Reunión de cierre, para validar entregables finales.
+
+### 2.10 Firmas / confirmación de asistencia
+- Mariana Tirado Burbano: ___________________
+- Juan Sebastián Gonzales Walteros: ___________________
+- Camilo Andrés Moncada Vásquez: ___________________
+
+---
+
+## ACTA N.º 3 — REUNIÓN DE CIERRE (LAB. 1)
+
+### 3.1 Datos generales
+
+| Campo | Detalle |
+|---|---|
+| N.º de acta | 03 |
+| Fecha | Jueves 13 de agosto de 2026 |
+| Modalidad / lugar | Virtual – Google Meet |
+| Moderador de la reunión | El equipo (moderación conjunta) |
+| Encargado del acta | Camilo Andrés Moncada Vásquez |
+
+### 3.2 Asistencia
+
+| Integrante | Asistió |
+|---|---|
+| Mariana Tirado Burbano | Sí |
+| Juan Sebastián Gonzales Walteros | Sí |
+| Camilo Andrés Moncada Vásquez | Sí |
+
+### 3.3 Objetivo de la reunión
+Organizar la grabación del video de presentación y validar que todos los entregables del reto —video, Wiki y actas— queden completos y listos para su envío.
+
+### 3.4 Revisión de tareas de la reunión anterior (Acta 2)
+
+| Tarea | Responsable | Estado |
+|---|---|---|
+| Documentar en la Wiki las pruebas realizadas y la incidencia del Router 12 | Camilo Andrés Moncada Vásquez | Completada |
+| Completar la validación con Web Browser (`netflix.com`) | Mariana Tirado Burbano | Completada |
+| Redactar secciones técnicas restantes de la Wiki | Camilo Andrés Moncada Vásquez | Completada |
+| Elaborar el guion del video de presentación | Los tres integrantes | Completada |
+
+### 3.5 Agenda / desarrollo de la reunión
+
+| # | Tema tratado | Detalle |
+|---|---|---|
+| 1 | Organización de los diálogos del video | Se revisó y ajustó el guion definitivo, distribuido en tres bloques (uno por integrante), para la grabación. |
+| 2 | **Formato de grabación** | Se acordó que **cada integrante graba su propio segmento de manera individual**, siguiendo el guion ya definido para mantener la coherencia entre los tres bloques. |
+| 3 | **Edición final del video** | Se acordó que **Mariana Tirado Burbano** se encarga de unir y editar los tres segmentos individuales en el video final de 5 minutos. |
+| 4 | Cierre de la Wiki | Se terminó de completar la Wiki con todos los detalles faltantes: secciones técnicas, referencias IEEE y declaración de uso de IA. |
+| 5 | Verificación de entregables | Se confirmó que el video, el enlace de la Wiki y las actas de reunión quedan listos para subirse por separado en la actividad designada, como lo exige la guía (una sola entrega por equipo). |
+
+### 3.6 Decisiones tomadas
+- Se aprueba el guion definitivo del video y se acuerda la grabación individual por integrante.
+- Se designa a Mariana Tirado Burbano como responsable de la edición y unión final del video.
+- Se aprueba la versión final de la Wiki, ya completa en todas sus secciones.
+- Se confirma que solo se hará **una entrega por equipo**, verificada antes de subir los enlaces.
+
+### 3.7 Estado final de entregables
+
+| Entregable | Estado | Responsable |
+|---|---|---|
+| Video de presentación (5 min) | Grabación individual acordada; edición a cargo de Mariana Tirado Burbano | Mariana Tirado Burbano |
+| Wiki (Bitbucket/GitHub) | Completa | Camilo Andrés Moncada Vásquez |
+| Actas de reunión (01, 02 y 03) | Completas | Camilo Andrés Moncada Vásquez |
+
+### 3.8 Acuerdos y tareas asignadas
+
+| Tarea | Responsable | Fecha compromiso | Estado |
+|---|---|---|---|
+| Grabar el segmento individual del video siguiendo el guion acordado | Cada integrante | 14/08/2026 | Pendiente |
+| Unir y editar los segmentos individuales en el video final | Mariana Tirado Burbano | 14/08/2026 | Pendiente |
+| Publicar la versión final de la Wiki en Bitbucket/GitHub | Camilo Andrés Moncada Vásquez | 13/08/2026 | Completada |
+| Subir el enlace del repositorio, el video y las actas en la actividad designada | Camilo Andrés Moncada Vásquez | 14/08/2026 | Pendiente |
+
+### 3.9 Conclusión de la reunión
+El equipo confirma que el reto fue resuelto satisfactoriamente: se diseñó e implementó una topología en estrella para el hogar de la familia Smith, integrada mediante Cloud-PT con el data center remoto de Netflix, y validada técnicamente mediante Ping, modo Simulación y Web Browser en Cisco Packet Tracer. La incidencia del Router 12 detectada durante las pruebas quedó resuelta gracias al ajuste realizado por Juan Sebastián Gonzales Walteros. Se organizó la grabación individual del video de presentación siguiendo el guion acordado, con Mariana Tirado Burbano a cargo de la edición final, y se completó la Wiki con todos los detalles faltantes. Todos los entregables (video, Wiki, actas) quedan listos para su envío conjunto.
+
+### 3.10 Firmas / confirmación de asistencia
+- Mariana Tirado Burbano: ___________________
+- Juan Sebastián Gonzales Walteros: ___________________
+- Camilo Andrés Moncada Vásquez: ___________________
+
+
+---
+
+# LABORATORIO 2 — Redes SOHO y Servicios IPv4 (Actas 1 a 3)
+
+**Equipo 8:**
+- Mariana Tirado Burbano — ID: 0000343783
+- Juan Sebastián Gonzales Walteros — ID: 0000342821
+- Camilo Andrés Moncada Vásquez — ID: 0000343553
+
+**Proyecto:** Diseño, configuración y validación de una red SOHO con VLANs, servicios IPv4 (DHCP, DNS, NAT) y enrutamiento WAN, en Cisco Packet Tracer
+**Fuente de la actividad:** [1] Laboratorio No. 2 — Redes SOHO y Servicios IPv4, Redes y Comunicación de Datos, 2026-2
+
+---
+
+## ACTA N.º 1 — REUNIÓN DE INICIO (KICK-OFF, LAB. 2)
+
+### 1.1 Datos generales
+
+| Campo | Detalle |
+|---|---|
+| N.º de acta | 01 |
+| Fecha | Sábado 19 de septiembre de 2026 |
+| Modalidad / lugar | Virtual – Google Meet |
+| Moderador de la reunión | El equipo (moderación conjunta) |
+| Encargado del acta | Camilo Andrés Moncada Vásquez |
+
+### 1.2 Asistencia
+
+| Integrante | Asistió |
+|---|---|
+| Mariana Tirado Burbano | Sí |
+| Juan Sebastián Gonzales Walteros | Sí |
+| Camilo Andrés Moncada Vásquez | Sí |
+
+### 1.3 Objetivo de la reunión
+Dar inicio al desarrollo del Laboratorio 2 (Redes SOHO y Servicios IPv4): revisar en conjunto la documentación oficial del laboratorio y repartir los roles y responsabilidades del equipo para esta nueva entrega.
+
+### 1.4 Agenda / desarrollo de la reunión
+
+| # | Tema tratado | Detalle |
+|---|---|---|
+| 1 | Revisión de la documentación del laboratorio | Se revisó en conjunto la guía oficial del Laboratorio 2 (objetivos, procedimiento, entregables) y el material de apoyo sobre VLANs, VLSM, servicios IPv4 y enrutamiento. |
+| 2 | Cálculo preliminar del esquema de direccionamiento | Se identificó el valor de X = 8 asignado al equipo y se revisaron los requerimientos de hosts por VLAN (1022 para VLAN 35 y 80; 254 para VLAN 40 y 99) para el diseño VLSM. |
+| 3 | Repartición de roles | Se distribuyeron las responsabilidades del equipo para el desarrollo del laboratorio. |
+
+### 1.5 Distribución de roles (acuerdo formal)
+
+| Integrante | Responsabilidad principal |
+|---|---|
+| Juan Sebastián Gonzales Walteros | Diseño del esquema de direccionamiento VLSM, montaje de la topología SOHO en Packet Tracer y configuración de switches, WLC/AP y enrutamiento WAN |
+| Mariana Tirado Burbano | Ejecución de las pruebas de validación de la red (conectividad intra/inter-VLAN, STP, Telnet, navegación web) y edición del video de sustentación |
+| Camilo Andrés Moncada Vásquez | Elaboración y actualización de la Wiki, las actas de reunión y la bibliografía IEEE correspondientes al Laboratorio 2 |
+
+### 1.6 Decisiones tomadas
+- Se confirma el uso de **Cisco Packet Tracer** como herramienta de simulación para el Laboratorio 2.
+- Se acuerda aplicar **VLSM** sobre el bloque 172.24.0.0/16 para el diseño de las cuatro VLANs de la red SOHO.
+- Se ratifica la distribución de roles descrita en el numeral 4.5.
+- Se acuerda calendarizar una reunión de seguimiento para revisar avances de la implementación.
+
+### 1.7 Acuerdos y tareas asignadas
+
+| Tarea | Responsable | Fecha compromiso | Estado |
+|---|---|---|---|
+| Calcular el esquema de direccionamiento VLSM para las 4 VLANs | Juan Sebastián Gonzales Walteros | 23/09/2026 | Completada |
+| Montar la topología SOHO base en Packet Tracer (switches, routers, WLC/AP) | Juan Sebastián Gonzales Walteros | 23/09/2026 | Completada |
+| Preparar el plan de pruebas de conectividad para la red SOHO | Mariana Tirado Burbano | 23/09/2026 | Completada |
+| Actualizar la estructura de la Wiki con la sección del Laboratorio 2 | Camilo Andrés Moncada Vásquez | 23/09/2026 | Completada |
+
+### 1.8 Próxima reunión
+Miércoles 23 de septiembre de 2026 — Reunión de seguimiento, para revisar avances de la implementación en Packet Tracer.
+
+
+---
+
+## ACTA N.º 2 — REUNIÓN DE SEGUIMIENTO (LAB. 2)
+
+### 2.1 Datos generales
+
+| Campo | Detalle |
+|---|---|
+| N.º de acta | 02 |
+| Fecha | Miércoles 23 de septiembre de 2026 |
+| Modalidad / lugar | Virtual – Google Meet |
+| Moderador de la reunión | El equipo (moderación conjunta) |
+| Encargado del acta | Camilo Andrés Moncada Vásquez |
+
+### 2.2 Asistencia
+
+| Integrante | Asistió |
+|---|---|
+| Mariana Tirado Burbano | Sí |
+| Juan Sebastián Gonzales Walteros | Sí |
+| Camilo Andrés Moncada Vásquez | Sí |
+
+### 2.3 Objetivo de la reunión
+Revisar el avance de la implementación técnica de la red SOHO en Cisco Packet Tracer y resolver de forma conjunta las incidencias de conectividad detectadas.
+
+### 2.4 Revisión de tareas de la reunión anterior (Acta 1)
+
+| Tarea | Responsable | Estado |
+|---|---|---|
+| Calcular el esquema de direccionamiento VLSM para las 4 VLANs | Juan Sebastián Gonzales Walteros | Completada |
+| Montar la topología SOHO base en Packet Tracer | Juan Sebastián Gonzales Walteros | Completada |
+| Preparar el plan de pruebas de conectividad | Mariana Tirado Burbano | Completada |
+| Actualizar la estructura de la Wiki con la sección del Laboratorio 2 | Camilo Andrés Moncada Vásquez | Completada |
+
+### 2.5 Agenda / desarrollo de la reunión
+
+| # | Tema tratado | Detalle |
+|---|---|---|
+| 1 | Avance de la configuración de VLANs y servicios | Se revisó el estado de la configuración de VLANs, DHCP, DNS y NAT sobre la topología SOHO montada por Juan Sebastián Gonzales Walteros. |
+| 2 | **Incidencia técnica detectada: problema de conexión con una laptop** | Durante las pruebas de conectividad se detectó que Laptop0 (asociada a la VLAN 40) no lograba establecer conectividad correcta dentro de la red. |
+| 3 | **Resolución de la incidencia** | Con apoyo de todo el equipo se revisó la configuración de puerto/VLAN y de direccionamiento del equipo afectado, identificando y corrigiendo la causa del problema; tras el ajuste, la laptop quedó conectada y con conectividad validada. |
+| 4 | Revisión de avance de la Wiki | Estado de las secciones ya redactadas por Camilo Andrés Moncada Vásquez para el Laboratorio 2 frente a las pendientes. |
+
+### 2.6 Decisiones tomadas
+- Se documenta en la Wiki, en la sección de Desafíos del Laboratorio 2, la incidencia de conectividad de la laptop y su solución.
+- Se acuerda continuar con las pruebas de STP, enrutamiento WAN (OSPF/EIGRP) y navegación web en los días siguientes.
+- Se acuerda avanzar en paralelo con la redacción final de la Wiki y con la organización del video de sustentación.
+
+### 2.7 Incidencias registradas
+
+| Incidencia | Detectada por | Resuelta por | Resultado |
+|---|---|---|---|
+| Problema de conexión con Laptop0 (VLAN 40) | Mariana Tirado Burbano (durante las pruebas) | El equipo en conjunto | Corregido; la laptop quedó con conectividad validada en las pruebas posteriores |
+
+### 2.8 Acuerdos y tareas asignadas
+
+| Tarea | Responsable | Fecha compromiso | Estado |
+|---|---|---|---|
+| Completar la validación de STP, enrutamiento WAN y navegación web | Mariana Tirado Burbano | 25/09/2026 | Completada |
+| Documentar en la Wiki la incidencia de la laptop y su solución | Camilo Andrés Moncada Vásquez | 25/09/2026 | Completada |
+| Organizar la grabación del video de sustentación | Los tres integrantes | 25/09/2026 | Completada |
+
+### 2.9 Próxima reunión
+Viernes 25 de septiembre de 2026 — Reunión de cierre, para organizar el video de sustentación y actualizar la Wiki.
+
+
+---
+
+## ACTA N.º 3 — REUNIÓN DE CIERRE (LAB. 2)
+
+### 3.1 Datos generales
+
+| Campo | Detalle |
+|---|---|
+| N.º de acta | 03 |
+| Fecha | Viernes 25 de septiembre de 2026 |
+| Modalidad / lugar | Virtual – Google Meet |
+| Moderador de la reunión | El equipo (moderación conjunta) |
+| Encargado del acta | Camilo Andrés Moncada Vásquez |
+
+### 3.2 Asistencia
+
+| Integrante | Asistió |
+|---|---|
+| Mariana Tirado Burbano | Sí |
+| Juan Sebastián Gonzales Walteros | Sí |
+| Camilo Andrés Moncada Vásquez | Sí |
+
+### 3.3 Objetivo de la reunión
+Organizar la grabación del video de sustentación del Laboratorio 2 y actualizar la Wiki con la documentación final del laboratorio.
+
+### 3.4 Revisión de tareas de la reunión anterior (Acta 2)
+
+| Tarea | Responsable | Estado |
+|---|---|---|
+| Completar la validación de STP, enrutamiento WAN y navegación web | Mariana Tirado Burbano | Completada |
+| Documentar en la Wiki la incidencia de la laptop y su solución | Camilo Andrés Moncada Vásquez | Completada |
+| Organizar la grabación del video de sustentación | Los tres integrantes | Completada |
+
+### 3.5 Agenda / desarrollo de la reunión
+
+| # | Tema tratado | Detalle |
+|---|---|---|
+| 1 | Organización del video de sustentación | Se revisó el guion definitivo del video (5 minutos, tres bloques: Mariana, Juan y Camilo) y se organizó la logística de grabación de cada segmento. |
+| 2 | Actualización de la Wiki | Se actualizó la Wiki del repositorio con la nueva sección del Laboratorio 2 (esquema VLSM, VLANs, servicios, STP, enrutamiento WAN, pruebas y desafíos), y se añadieron las actas 04, 05 y 06. |
+| 3 | Verificación de entregables | Se revisó que el video, la Wiki actualizada y las actas quedaran listos para su envío según lo exigido por la guía del laboratorio. |
+
+### 3.6 Decisiones tomadas
+- Se aprueba el guion definitivo del video de sustentación del Laboratorio 2.
+- Se aprueba la actualización de la Wiki con la sección del Laboratorio 2 y sus referencias IEEE correspondientes.
+- Se confirma que la entrega del Laboratorio 2 seguirá el mismo esquema de una sola entrega por equipo.
+
+### 3.7 Estado final de entregables (Laboratorio 2)
+
+| Entregable | Estado | Responsable |
+|---|---|---|
+| Video de sustentación (5 min) | Organizado, pendiente de grabación/edición final | Mariana Tirado Burbano |
+| Wiki (sección Laboratorio 2) | Actualizada | Camilo Andrés Moncada Vásquez |
+| Actas de reunión (1, 2 y 3) | Completas | Camilo Andrés Moncada Vásquez |
+
+### 3.8 Acuerdos y tareas asignadas
+
+| Tarea | Responsable | Fecha compromiso | Estado |
+|---|---|---|---|
+| Grabar y editar el video de sustentación final | Los tres integrantes / Mariana Tirado Burbano (edición) | 26/09/2026 | Pendiente |
+| Publicar la versión final de la Wiki actualizada en GitHub | Camilo Andrés Moncada Vásquez | 25/09/2026 | Completada |
+| Subir el enlace del repositorio, el video y las actas en la actividad designada | Camilo Andrés Moncada Vásquez | 26/09/2026 | Pendiente |
+
+### 3.9 Conclusión de la reunión
+El equipo confirma que el Laboratorio 2 fue resuelto satisfactoriamente: se diseñó el esquema de direccionamiento VLSM sobre el bloque 172.24.0.0/16, se implementó la topología SOHO con VLANs, WLC/AP, servicios DHCP/DNS/NAT y enrutamiento WAN en Cisco Packet Tracer, y se resolvió la incidencia de conectividad presentada con una de las laptops del equipo. Se organizó la grabación del video de sustentación siguiendo el guion acordado y se actualizó la Wiki con toda la documentación correspondiente al Laboratorio 2.
+
+
+---
+
+# PROYECTO FINAL — Diseño e Implementación de una Red Empresarial (Actas 1 a 3)
+
+**Equipo 8:**
+- Mariana Tirado Burbano — ID: 0000343783
+- Juan Sebastián Gonzales Walteros — ID: 0000342821
+- Camilo Andrés Moncada Vásquez — ID: 0000343553
+
+**Proyecto:** Diseño, configuración y validación de una red empresarial Bogotá–Madrid con IPv4/IPv6, ACLs, VPN IPsec, túneles de migración IPv6, SNMP y la solución "Employee Tracker" (sockets TCP), en Cisco Packet Tracer
+**Fuente de la actividad:** [1] Proyecto Final — Diseño e Implementación de una Red Empresarial, Redes y Comunicación de Datos, 2026-2
+
+---
+
+## ACTA N.º 1 — REUNIÓN DE INICIO (KICK-OFF, PROYECTO FINAL)
+
+### 1.1 Datos generales
+
+| Campo | Detalle |
+|---|---|
+| N.º de acta | 01 |
+| Fecha | Miércoles 4 de noviembre de 2026 |
+| Modalidad / lugar | Virtual – Google Meet |
+| Moderador de la reunión | El equipo (moderación conjunta) |
+| Encargado del acta | Mariana Tirado Burbano |
+
+### 1.2 Asistencia
+
+| Integrante | Asistió |
+|---|---|
+| Mariana Tirado Burbano | Sí |
+| Juan Sebastián Gonzales Walteros | Sí |
+| Camilo Andrés Moncada Vásquez | Sí |
+
+### 1.3 Objetivo de la reunión
+Dar inicio al Proyecto Final: analizar el enunciado oficial (topología de la Figura 1, procedimiento, resultados y entregables) y distribuir las responsabilidades del equipo entre la Intranet Bogotá, la Intranet Madrid y el resto de la topología.
+
+### 1.4 Agenda / desarrollo de la reunión
+
+| # | Tema tratado | Detalle |
+|---|---|---|
+| 1 | Análisis del enunciado | Lectura conjunta de las tareas mínimas: direccionamiento IPv4/IPv6, montaje de la topología, servicios de red, ACLs (HTTP/HTTPS), enrutamiento (OSPF/EIGRP con redistribución), migración IPv6 y VPN IPsec, SNMP, Employee Tracker y exportación de configuraciones. |
+| 2 | Valor de X y espacios de direccionamiento | Se identificó X = 8: INTERNET IPv4 86.106.84.0/24; Intranet BOG 2001:1200:EA18::/48; DMZ y enlaces ISP_BOG 2001:1200:EC18::/48; Loopback 2001:1200:ED18::/48; Intranet MAD 2001:1200:EB28::/48; enlace ISP_ESP 2001:1200:ED28::/48. |
+| 3 | Tabla de direccionamiento | La tabla de direccionamiento se llenó de manera comunitaria entre los tres integrantes. |
+| 4 | Distribución de roles | Se repartieron las responsabilidades por bloque de la topología (ver 7.5). |
+| 5 | Herramientas y entregables | Cisco Packet Tracer; Wiki en GitHub; video de 10 minutos con todos los integrantes en cámara; archivos .txt de `show running-config`; una sola entrega por equipo en MS Teams. |
+
+### 1.5 Distribución de roles (acuerdo formal)
+
+| Integrante | Responsabilidad principal |
+|---|---|
+| Mariana Tirado Burbano | Elaboración de la Wiki y de las actas; configuración de la Intranet Madrid (R2_ESP, Multilayer Switch 3650, SW4/SW5_Intranet, PC5–PC8, Printer2/3), con apoyo de Gemini para la configuración y los gateways |
+| Juan Sebastián Gonzales Walteros | Configuración de la Intranet Bogotá (R1_BOG, SW1/SW2/SW3_Intranet, DHCP_Server, PC1–PC4, Printer0/1) |
+| Camilo Andrés Moncada Vásquez | Resto de la topología (DMZ, INTERNET/ISPs y demás componentes) |
+
+### 1.6 Decisiones tomadas
+- Se usa **Cisco Packet Tracer** con routers 2811, switches 2960 y Multilayer Switch 3650 en la Intranet Madrid.
+- Se documenta en la Wiki de GitHub, con referencias IEEE y sección de declaración de uso de IA.
+- Se ratifica la distribución de roles descrita en el numeral 7.5.
+- Se acuerda una reunión de seguimiento para revisar avances y problemas.
+
+### 1.7 Acuerdos y tareas asignadas
+
+| Tarea | Responsable | Fecha compromiso | Estado |
+|---|---|---|---|
+| Llenar la tabla de direccionamiento IPv4/IPv6 | Los tres integrantes | 07/11/2026 | Completada |
+| Configurar la Intranet Bogotá | Juan Sebastián Gonzales Walteros | 07/11/2026 | En progreso |
+| Configurar la Intranet Madrid | Mariana Tirado Burbano | 07/11/2026 | En progreso |
+| Configurar el resto de la topología (DMZ, INTERNET/ISPs) | Camilo Andrés Moncada Vásquez | 07/11/2026 | En progreso |
+| Iniciar la Wiki y las actas del Proyecto Final | Mariana Tirado Burbano | 07/11/2026 | En progreso |
+
+### 1.8 Próxima reunión
+Sábado 7 de noviembre de 2026 — Reunión de seguimiento, para revisar avances y problemas.
+
+
+---
+
+## ACTA N.º 2 — REUNIÓN DE SEGUIMIENTO (PROYECTO FINAL)
+
+### 2.1 Datos generales
+
+| Campo | Detalle |
+|---|---|
+| N.º de acta | 02 |
+| Fecha | Sábado 7 de noviembre de 2026 |
+| Modalidad / lugar | Virtual – Google Meet |
+| Moderador de la reunión | El equipo (moderación conjunta) |
+| Encargado del acta | Mariana Tirado Burbano |
+
+### 2.2 Asistencia
+
+| Integrante | Asistió |
+|---|---|
+| Mariana Tirado Burbano | Sí |
+| Juan Sebastián Gonzales Walteros | Sí |
+| Camilo Andrés Moncada Vásquez | Sí |
+
+### 2.3 Objetivo de la reunión
+Revisar los avances de cada integrante, los problemas encontrados y el porcentaje de realización de cada bloque de la topología.
+
+### 2.4 Revisión de tareas de la reunión anterior (Acta 1)
+
+| Tarea | Responsable | Estado |
+|---|---|---|
+| Llenar la tabla de direccionamiento IPv4/IPv6 | Los tres integrantes | Completada |
+| Configurar la Intranet Bogotá | Juan Sebastián Gonzales Walteros | En progreso (80 %) |
+| Configurar la Intranet Madrid | Mariana Tirado Burbano | En progreso (50 %) |
+| Configurar el resto de la topología (DMZ, INTERNET/ISPs) | Camilo Andrés Moncada Vásquez | En progreso (60 %) |
+| Iniciar la Wiki y las actas del Proyecto Final | Mariana Tirado Burbano | En progreso |
+
+### 2.5 Agenda / desarrollo de la reunión
+
+| # | Tema tratado | Detalle |
+|---|---|---|
+| 1 | Porcentaje de avance por bloque | Intranet Bogotá: **80 %**; Intranet Madrid: **50 %**; resto de la topología: **60 %**. |
+| 2 | Revisión de problemas | Los problemas encontrados fueron, en su mayoría, de conexión hacia INTERNET. Se resolvieron con el apoyo de las herramientas de IA declaradas en la Wiki (ver 8.7). |
+| 3 | Revisión de la Wiki | Estado de las secciones redactadas frente a las pendientes. |
+
+### 2.6 Decisiones tomadas
+- Cada integrante continúa con su bloque hasta completarlo.
+- Se programa una reunión el 10 de noviembre para las pruebas de funcionamiento integradas, el cierre de la Wiki y la grabación del video.
+
+### 2.7 Incidencias registradas
+
+| Incidencia | Detectada por | Resuelta por | Resultado |
+|---|---|---|---|
+| Problemas de conexión hacia INTERNET | El equipo | El equipo, con apoyo de las herramientas de IA declaradas en la Wiki | Resuelto |
+
+### 2.8 Acuerdos y tareas asignadas
+
+| Tarea | Responsable | Fecha compromiso | Estado |
+|---|---|---|---|
+| Completar la configuración de la Intranet Bogotá | Juan Sebastián Gonzales Walteros | 10/11/2026 | Pendiente |
+| Completar la configuración de la Intranet Madrid | Mariana Tirado Burbano | 10/11/2026 | Pendiente |
+| Completar la configuración del resto de la topología | Camilo Andrés Moncada Vásquez | 10/11/2026 | Pendiente |
+| Redactar la Wiki del Proyecto Final | Mariana Tirado Burbano | 10/11/2026 | Pendiente |
+
+### 2.9 Próxima reunión
+Martes 10 de noviembre de 2026 — Reunión de cierre: pruebas de funcionamiento, cierre de la Wiki y grabación del video.
+
+
+---
+
+## ACTA N.º 3 — REUNIÓN DE CIERRE (PROYECTO FINAL)
+
+### 3.1 Datos generales
+
+| Campo | Detalle |
+|---|---|
+| N.º de acta | 03 |
+| Fecha | Martes 10 de noviembre de 2026 |
+| Modalidad / lugar | Virtual – Google Meet |
+| Moderador de la reunión | El equipo (moderación conjunta) |
+| Encargado del acta | Mariana Tirado Burbano |
+
+### 3.2 Asistencia
+
+| Integrante | Asistió |
+|---|---|
+| Mariana Tirado Burbano | Sí |
+| Juan Sebastián Gonzales Walteros | Sí |
+| Camilo Andrés Moncada Vásquez | Sí |
+
+### 3.3 Objetivo de la reunión
+Realizar las pruebas de funcionamiento de la red integrada, terminar la Wiki y grabar el video demostrativo antes del límite de entrega (10 de noviembre de 2026, 11:00 PM, MS Teams); la sustentación es el 11 de noviembre de 2026, 9:00 AM.
+
+### 3.4 Revisión de tareas de la reunión anterior (Acta 2)
+
+| Tarea | Responsable | Estado |
+|---|---|---|
+| Completar la configuración de la Intranet Bogotá | Juan Sebastián Gonzales Walteros | Completada |
+| Completar la configuración de la Intranet Madrid | Mariana Tirado Burbano | Completada |
+| Completar la configuración del resto de la topología | Camilo Andrés Moncada Vásquez | Completada |
+| Redactar la Wiki del Proyecto Final | Mariana Tirado Burbano | Completada |
+
+### 3.5 Agenda / desarrollo de la reunión
+
+| # | Tema tratado | Detalle |
+|---|---|---|
+| 1 | Pruebas de funcionamiento | Se ejecutaron las pruebas de la red integrada (direccionamiento, enrutamiento, ACLs, túneles/VPN IPsec, SNMP y Employee Tracker). Tras realizar las pruebas, los resultados se lograron dentro de los parámetros esperados. |
+| 2 | Cierre de la Wiki | Se terminó la Wiki con direccionamiento, configuración, resultados, retos, conclusiones, aportes por integrante, declaración de uso de IA y referencias IEEE. |
+| 3 | Grabación del video | Se grabó el video demostrativo de 10 minutos con todos los integrantes en cámara. |
+| 4 | Verificación de entregables | Se revisó que el enlace del repositorio, el video y los archivos de configuración (.txt) estén listos para subirse en entradas separadas en MS Teams (una entrega por equipo). |
+| 5 | Preparación de la sustentación | Se acordó que todos los integrantes repasen las decisiones de diseño, porque se pueden hacer preguntas a cualquiera. |
+
+### 3.6 Decisiones tomadas
+- Se aprueba la versión final de la Wiki.
+- Se confirma una sola entrega por equipo, verificada antes de subir los enlaces.
+- Todos los integrantes se preparan para la sustentación del 11/11/2026.
+
+### 3.7 Estado final de entregables (Proyecto Final)
+
+| Entregable | Estado | Responsable |
+|---|---|---|
+| Video demostrativo (10 min) | Completado | Los tres integrantes |
+| Wiki (sección Proyecto Final) | Completada | Mariana Tirado Burbano |
+| Archivos de configuración (.txt) | Completados | Cada integrante (dispositivos de su zona) |
+| Actas de reunión (1, 2 y 3) | Completas | Mariana Tirado Burbano |
+
+### 3.8 Acuerdos y tareas asignadas
+
+| Tarea | Responsable | Fecha compromiso | Estado |
+|---|---|---|---|
+| Subir el enlace del repositorio, el video y los archivos .txt a MS Teams | Mariana Tirado Burbano | 10/11/2026 | Completada |
+| Preparar la sustentación en clase | Los tres integrantes | 11/11/2026 | Pendiente |
+
+### 3.9 Conclusión de la reunión
+El equipo confirma que el Proyecto Final fue resuelto satisfactoriamente: se diseñó e implementó la red empresarial Bogotá–Madrid sobre X = 8, con direccionamiento IPv4/IPv6, VLANs, servicios de red, ACLs de acceso web, enrutamiento dinámico con redistribución, migración IPv6 sobre INTERNET IPv4, VPN IPsec, SNMP y la solución Employee Tracker. Tras las pruebas de funcionamiento del 10 de noviembre, los resultados se lograron dentro de los parámetros esperados. Se terminó la Wiki, se grabó el video demostrativo con todos los integrantes en cámara y los entregables quedaron listos para su envío en MS Teams, a cargo de Mariana Tirado Burbano.
