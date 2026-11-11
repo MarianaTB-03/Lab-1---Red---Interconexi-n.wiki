@@ -555,9 +555,11 @@ Revisar los avances de cada integrante, los problemas encontrados y el porcentaj
 | 1 | Porcentaje de avance por bloque | Intranet Bogotá: **80 %**; Intranet Madrid: **50 %**; resto de la topología: **60 %**. |
 | 2 | Revisión de problemas | Los problemas encontrados fueron, en su mayoría, de conexión hacia INTERNET. Se resolvieron con el apoyo de las herramientas de IA declaradas en la Wiki (ver 8.7). |
 | 3 | Revisión de la Wiki | Estado de las secciones redactadas frente a las pendientes. |
+| 4 | Funcionamiento del beacon Bluetooth del Employee Tracker | Se revisó cómo funciona un beacon BLE real (anuncio con identificador y potencia de referencia, medición del RSSI, distancia con el modelo de pérdida por trayecto y posición por trilateración) y cómo se simula en el proyecto: `TrackerApp` en PC4 genera el ID `BLE-EMP001`, una posición aleatoria entre 0 y 100 m y un estado de actividad, y envía cada segundo por TCP el mensaje `ID=...;SEQ=...;X=...;Y=...;ESTADO=...` al puerto 5000 del Tracker_Server. Solo el tramo beacon → PC4 es simulado; App → Relay → Dashboard es tráfico TCP real. Los detalles quedaron en la sección 10 de la Wiki. |
 
 ### 2.6 Decisiones tomadas
 - Cada integrante continúa con su bloque hasta completarlo.
+- Se documenta en la Wiki cómo funciona un beacon real y cómo se simula en el proyecto.
 - Se programa una reunión el 10 de noviembre para las pruebas de funcionamiento integradas, el cierre de la Wiki y la grabación del video.
 
 ### 2.7 Incidencias registradas

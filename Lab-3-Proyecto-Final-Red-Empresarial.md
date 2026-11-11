@@ -313,8 +313,34 @@ Arquitectura de sockets TCP [1]:
 **Visualización:** el Tracker Dashboard no tiene interfaz gráfica; se ejecuta y se consulta desde la consola de PC7, donde se muestran la ubicación (X, Y), el estado de actividad de cada empleado y las alertas.
 
 **Alertas:** el Dashboard recibe un dato por segundo y evalúa las dos condiciones del enunciado, mostrando un mensaje de alerta en la consola cuando se cumplen [1]:
-1. **Zona restringida:** si la posición simulada del empleado permanece dentro de la zona restringida durante más de 60 segundos (60 datos consecutivos), se genera la alerta.
+1. **Zona restringida:** si la posición simulada del empleado permanece dentro de la zona restringida (la esquina con X > 80 y Y > 80) durante más de 60 segundos (60 datos consecutivos), se genera la alerta.
 2. **Actividad física anormal:** si el estado cambia de forma repentina de "En reposo" a "Alta actividad" entre dos datos consecutivos, se genera la alerta.
+
+### 10.1 Cómo funciona un beacon Bluetooth real
+
+En el proyecto el beacon está simulado dentro del código de PC4: no hay un dispositivo BLE real en la topología, y el enunciado lo permite ("beacon BLE simulado") [1]. Un beacon real funciona así:
+
+1. **Emisión:** un beacon es un transmisor Bluetooth Low Energy alimentado con pila. No se conecta a nadie: solo emite un paquete de anuncio (*advertising*) cada 100 ms a 1 s.
+2. **Contenido del paquete:** lleva un identificador y la potencia de referencia. En formato iBeacon son UUID + Major + Minor + TxPower (la potencia medida a 1 m); en Eddystone, un Namespace + una Instance.
+3. **Recepción:** el receptor (aquí, PC4 con su interfaz Bluetooth) escanea esos anuncios y mide el **RSSI**, la potencia con que llegó cada paquete, en dBm.
+4. **Distancia:** con el RSSI se estima la distancia usando el modelo de pérdida por trayecto:
+
+   ```
+   d = 10 ^ ((TxPower − RSSI) / (10 · n))
+   ```
+
+   donde *n* es el factor del entorno: 2 en espacio libre y entre 2,5 y 4 en interiores con paredes. Ejemplo: con TxPower = −59 dBm, RSSI = −75 dBm y n = 2, d ≈ 6,3 m.
+5. **Posición:** con la distancia a tres o más receptores en posiciones conocidas se calcula la posición (X, Y) por **trilateración**. Por eso el sistema reporta coordenadas de 0 a 100 m.
+6. **Ruido:** el RSSI es ruidoso (reflejos, cuerpos, interferencia en 2,4 GHz), así que en la práctica se promedia o se filtra (media móvil, filtro de Kalman). La precisión típica es de 1 a 3 m.
+
+### 10.2 Cómo se simula en Packet Tracer
+
+`TrackerApp` en PC4 hace el papel del receptor más el beacon:
+- Genera el ID BLE `BLE-EMP001`, una posición que se mueve al azar entre 0 y 100 m y un estado de actividad al azar ("En reposo", "En movimiento" o "Alta actividad").
+- Cada segundo arma el mensaje `ID=...;SEQ=...;X=...;Y=...;ESTADO=...` y lo envía por TCP al puerto 5000 del Tracker_Server.
+- La posición deriva hacia la esquina X > 80, Y > 80 para que se dispare la alerta de zona restringida, y cada 150 mensajes vuelve al centro.
+
+El tramo Bluetooth (beacon → PC4) es el único simulado. Todo lo demás (App → Relay → Dashboard) es tráfico TCP real dentro de la red y se puede observar en el modo Simulación. Se simuló el anuncio en código, en lugar de usar un dispositivo Bluetooth de Packet Tracer, porque lo que pide el enunciado es el flujo de sockets TCP por la red, y así la prueba es repetible [1].
 
 ---
 
