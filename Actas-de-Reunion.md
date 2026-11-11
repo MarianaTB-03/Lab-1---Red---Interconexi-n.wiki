@@ -220,3 +220,416 @@ El equipo confirma que el reto fue resuelto satisfactoriamente: se diseñó e im
 - Mariana Tirado Burbano: ___________________
 - Juan Sebastián Gonzales Walteros: ___________________
 - Camilo Andrés Moncada Vásquez: ___________________
+
+---
+
+# Actas de Reunión — Laboratorio 2: Redes SOHO y Servicios IPv4
+
+**Equipo 8:**
+- Mariana Tirado Burbano — ID: 0000343783
+- Juan Sebastián Gonzales Walteros — ID: 0000342821
+- Camilo Andrés Moncada Vásquez — ID: 0000343553
+
+**Proyecto:** Diseño, configuración y validación de una red SOHO con VLANs, servicios IPv4 (DHCP, DNS, NAT) y enrutamiento WAN, en Cisco Packet Tracer
+**Fuente de la actividad:** [1] Laboratorio No. 2 — Redes SOHO y Servicios IPv4, Redes y Comunicación de Datos, 2026-2
+
+---
+
+## ACTA N.º 4 — REUNIÓN DE INICIO (KICK-OFF, LAB. 2)
+
+### 4.1 Datos generales
+
+| Campo | Detalle |
+|---|---|
+| N.º de acta | 04 |
+| Fecha | Sábado 19 de septiembre de 2026 |
+| Modalidad / lugar | Virtual – Google Meet |
+| Moderador de la reunión | El equipo (moderación conjunta) |
+| Encargado del acta | Camilo Andrés Moncada Vásquez |
+
+### 4.2 Asistencia
+
+| Integrante | Asistió |
+|---|---|
+| Mariana Tirado Burbano | Sí |
+| Juan Sebastián Gonzales Walteros | Sí |
+| Camilo Andrés Moncada Vásquez | Sí |
+
+### 4.3 Objetivo de la reunión
+Dar inicio al desarrollo del Laboratorio 2 (Redes SOHO y Servicios IPv4): revisar en conjunto la documentación oficial del laboratorio y repartir los roles y responsabilidades del equipo para esta nueva entrega.
+
+### 4.4 Agenda / desarrollo de la reunión
+
+| # | Tema tratado | Detalle |
+|---|---|---|
+| 1 | Revisión de la documentación del laboratorio | Se revisó en conjunto la guía oficial del Laboratorio 2 (objetivos, procedimiento, entregables) y el material de apoyo sobre VLANs, VLSM, servicios IPv4 y enrutamiento. |
+| 2 | Cálculo preliminar del esquema de direccionamiento | Se identificó el valor de X = 8 asignado al equipo y se revisaron los requerimientos de hosts por VLAN (1022 para VLAN 35 y 80; 254 para VLAN 40 y 99) para el diseño VLSM. |
+| 3 | Repartición de roles | Se distribuyeron las responsabilidades del equipo para el desarrollo del laboratorio. |
+
+### 4.5 Distribución de roles (acuerdo formal)
+
+| Integrante | Responsabilidad principal |
+|---|---|
+| Juan Sebastián Gonzales Walteros | Diseño del esquema de direccionamiento VLSM, montaje de la topología SOHO en Packet Tracer y configuración de switches, WLC/AP y enrutamiento WAN |
+| Mariana Tirado Burbano | Ejecución de las pruebas de validación de la red (conectividad intra/inter-VLAN, STP, Telnet, navegación web) y edición del video de sustentación |
+| Camilo Andrés Moncada Vásquez | Elaboración y actualización de la Wiki, las actas de reunión y la bibliografía IEEE correspondientes al Laboratorio 2 |
+
+### 4.6 Decisiones tomadas
+- Se confirma el uso de **Cisco Packet Tracer** como herramienta de simulación para el Laboratorio 2.
+- Se acuerda aplicar **VLSM** sobre el bloque 172.24.0.0/16 para el diseño de las cuatro VLANs de la red SOHO.
+- Se ratifica la distribución de roles descrita en el numeral 4.5.
+- Se acuerda calendarizar una reunión de seguimiento para revisar avances de la implementación.
+
+### 4.7 Acuerdos y tareas asignadas
+
+| Tarea | Responsable | Fecha compromiso | Estado |
+|---|---|---|---|
+| Calcular el esquema de direccionamiento VLSM para las 4 VLANs | Juan Sebastián Gonzales Walteros | 23/09/2026 | Completada |
+| Montar la topología SOHO base en Packet Tracer (switches, routers, WLC/AP) | Juan Sebastián Gonzales Walteros | 23/09/2026 | Completada |
+| Preparar el plan de pruebas de conectividad para la red SOHO | Mariana Tirado Burbano | 23/09/2026 | Completada |
+| Actualizar la estructura de la Wiki con la sección del Laboratorio 2 | Camilo Andrés Moncada Vásquez | 23/09/2026 | Completada |
+
+### 4.8 Próxima reunión
+Miércoles 23 de septiembre de 2026 — Reunión de seguimiento, para revisar avances de la implementación en Packet Tracer.
+
+
+---
+
+## ACTA N.º 5 — REUNIÓN DE SEGUIMIENTO (LAB. 2)
+
+### 5.1 Datos generales
+
+| Campo | Detalle |
+|---|---|
+| N.º de acta | 05 |
+| Fecha | Miércoles 23 de septiembre de 2026 |
+| Modalidad / lugar | Virtual – Google Meet |
+| Moderador de la reunión | El equipo (moderación conjunta) |
+| Encargado del acta | Camilo Andrés Moncada Vásquez |
+
+### 5.2 Asistencia
+
+| Integrante | Asistió |
+|---|---|
+| Mariana Tirado Burbano | Sí |
+| Juan Sebastián Gonzales Walteros | Sí |
+| Camilo Andrés Moncada Vásquez | Sí |
+
+### 5.3 Objetivo de la reunión
+Revisar el avance de la implementación técnica de la red SOHO en Cisco Packet Tracer y resolver de forma conjunta las incidencias de conectividad detectadas.
+
+### 5.4 Revisión de tareas de la reunión anterior (Acta 04)
+
+| Tarea | Responsable | Estado |
+|---|---|---|
+| Calcular el esquema de direccionamiento VLSM para las 4 VLANs | Juan Sebastián Gonzales Walteros | Completada |
+| Montar la topología SOHO base en Packet Tracer | Juan Sebastián Gonzales Walteros | Completada |
+| Preparar el plan de pruebas de conectividad | Mariana Tirado Burbano | Completada |
+| Actualizar la estructura de la Wiki con la sección del Laboratorio 2 | Camilo Andrés Moncada Vásquez | Completada |
+
+### 5.5 Agenda / desarrollo de la reunión
+
+| # | Tema tratado | Detalle |
+|---|---|---|
+| 1 | Avance de la configuración de VLANs y servicios | Se revisó el estado de la configuración de VLANs, DHCP, DNS y NAT sobre la topología SOHO montada por Juan Sebastián Gonzales Walteros. |
+| 2 | **Incidencia técnica detectada: problema de conexión con una laptop** | Durante las pruebas de conectividad se detectó que Laptop0 (asociada a la VLAN 40) no lograba establecer conectividad correcta dentro de la red. |
+| 3 | **Resolución de la incidencia** | Con apoyo de todo el equipo se revisó la configuración de puerto/VLAN y de direccionamiento del equipo afectado, identificando y corrigiendo la causa del problema; tras el ajuste, la laptop quedó conectada y con conectividad validada. |
+| 4 | Revisión de avance de la Wiki | Estado de las secciones ya redactadas por Camilo Andrés Moncada Vásquez para el Laboratorio 2 frente a las pendientes. |
+
+### 5.6 Decisiones tomadas
+- Se documenta en la Wiki, en la sección de Desafíos del Laboratorio 2, la incidencia de conectividad de la laptop y su solución.
+- Se acuerda continuar con las pruebas de STP, enrutamiento WAN (OSPF/EIGRP) y navegación web en los días siguientes.
+- Se acuerda avanzar en paralelo con la redacción final de la Wiki y con la organización del video de sustentación.
+
+### 5.7 Incidencias registradas
+
+| Incidencia | Detectada por | Resuelta por | Resultado |
+|---|---|---|---|
+| Problema de conexión con Laptop0 (VLAN 40) | Mariana Tirado Burbano (durante las pruebas) | El equipo en conjunto | Corregido; la laptop quedó con conectividad validada en las pruebas posteriores |
+
+### 5.8 Acuerdos y tareas asignadas
+
+| Tarea | Responsable | Fecha compromiso | Estado |
+|---|---|---|---|
+| Completar la validación de STP, enrutamiento WAN y navegación web | Mariana Tirado Burbano | 25/09/2026 | Completada |
+| Documentar en la Wiki la incidencia de la laptop y su solución | Camilo Andrés Moncada Vásquez | 25/09/2026 | Completada |
+| Organizar la grabación del video de sustentación | Los tres integrantes | 25/09/2026 | Completada |
+
+### 5.9 Próxima reunión
+Viernes 25 de septiembre de 2026 — Reunión de cierre, para organizar el video de sustentación y actualizar la Wiki.
+
+
+---
+
+## ACTA N.º 6 — REUNIÓN DE CIERRE (LAB. 2)
+
+### 6.1 Datos generales
+
+| Campo | Detalle |
+|---|---|
+| N.º de acta | 06 |
+| Fecha | Viernes 25 de septiembre de 2026 |
+| Modalidad / lugar | Virtual – Google Meet |
+| Moderador de la reunión | El equipo (moderación conjunta) |
+| Encargado del acta | Camilo Andrés Moncada Vásquez |
+
+### 6.2 Asistencia
+
+| Integrante | Asistió |
+|---|---|
+| Mariana Tirado Burbano | Sí |
+| Juan Sebastián Gonzales Walteros | Sí |
+| Camilo Andrés Moncada Vásquez | Sí |
+
+### 6.3 Objetivo de la reunión
+Organizar la grabación del video de sustentación del Laboratorio 2 y actualizar la Wiki con la documentación final del laboratorio.
+
+### 6.4 Revisión de tareas de la reunión anterior (Acta 05)
+
+| Tarea | Responsable | Estado |
+|---|---|---|
+| Completar la validación de STP, enrutamiento WAN y navegación web | Mariana Tirado Burbano | Completada |
+| Documentar en la Wiki la incidencia de la laptop y su solución | Camilo Andrés Moncada Vásquez | Completada |
+| Organizar la grabación del video de sustentación | Los tres integrantes | Completada |
+
+### 6.5 Agenda / desarrollo de la reunión
+
+| # | Tema tratado | Detalle |
+|---|---|---|
+| 1 | Organización del video de sustentación | Se revisó el guion definitivo del video (5 minutos, tres bloques: Mariana, Juan y Camilo) y se organizó la logística de grabación de cada segmento. |
+| 2 | Actualización de la Wiki | Se actualizó la Wiki del repositorio con la nueva sección del Laboratorio 2 (esquema VLSM, VLANs, servicios, STP, enrutamiento WAN, pruebas y desafíos), y se añadieron las actas 04, 05 y 06. |
+| 3 | Verificación de entregables | Se revisó que el video, la Wiki actualizada y las actas quedaran listos para su envío según lo exigido por la guía del laboratorio. |
+
+### 6.6 Decisiones tomadas
+- Se aprueba el guion definitivo del video de sustentación del Laboratorio 2.
+- Se aprueba la actualización de la Wiki con la sección del Laboratorio 2 y sus referencias IEEE correspondientes.
+- Se confirma que la entrega del Laboratorio 2 seguirá el mismo esquema de una sola entrega por equipo.
+
+### 6.7 Estado final de entregables (Laboratorio 2)
+
+| Entregable | Estado | Responsable |
+|---|---|---|
+| Video de sustentación (5 min) | Organizado, pendiente de grabación/edición final | Mariana Tirado Burbano |
+| Wiki (sección Laboratorio 2) | Actualizada | Camilo Andrés Moncada Vásquez |
+| Actas de reunión (04, 05 y 06) | Completas | Camilo Andrés Moncada Vásquez |
+
+### 6.8 Acuerdos y tareas asignadas
+
+| Tarea | Responsable | Fecha compromiso | Estado |
+|---|---|---|---|
+| Grabar y editar el video de sustentación final | Los tres integrantes / Mariana Tirado Burbano (edición) | 26/09/2026 | Pendiente |
+| Publicar la versión final de la Wiki actualizada en GitHub | Camilo Andrés Moncada Vásquez | 25/09/2026 | Completada |
+| Subir el enlace del repositorio, el video y las actas en la actividad designada | Camilo Andrés Moncada Vásquez | 26/09/2026 | Pendiente |
+
+### 6.9 Conclusión de la reunión
+El equipo confirma que el Laboratorio 2 fue resuelto satisfactoriamente: se diseñó el esquema de direccionamiento VLSM sobre el bloque 172.24.0.0/16, se implementó la topología SOHO con VLANs, WLC/AP, servicios DHCP/DNS/NAT y enrutamiento WAN en Cisco Packet Tracer, y se resolvió la incidencia de conectividad presentada con una de las laptops del equipo. Se organizó la grabación del video de sustentación siguiendo el guion acordado y se actualizó la Wiki con toda la documentación correspondiente al Laboratorio 2.
+
+
+---
+
+# Actas de Reunión — Proyecto Final: Diseño e Implementación de una Red Empresarial
+
+**Equipo 8:**
+- Mariana Tirado Burbano — ID: 0000343783
+- Juan Sebastián Gonzales Walteros — ID: 0000342821
+- Camilo Andrés Moncada Vásquez — ID: 0000343553
+
+**Proyecto:** Diseño, configuración y validación de una red empresarial Bogotá–Madrid con IPv4/IPv6, ACLs, VPN IPsec, túneles de migración IPv6, SNMP y la solución "Employee Tracker" (sockets TCP), en Cisco Packet Tracer
+**Fuente de la actividad:** [1] Proyecto Final — Diseño e Implementación de una Red Empresarial, Redes y Comunicación de Datos, 2026-2
+
+---
+
+## ACTA N.º 7 — REUNIÓN DE INICIO (KICK-OFF, PROYECTO FINAL)
+
+### 7.1 Datos generales
+
+| Campo | Detalle |
+|---|---|
+| N.º de acta | 07 |
+| Fecha | Miércoles 4 de noviembre de 2026 |
+| Modalidad / lugar | Virtual – Google Meet |
+| Moderador de la reunión | El equipo (moderación conjunta) |
+| Encargado del acta | Mariana Tirado Burbano |
+
+### 7.2 Asistencia
+
+| Integrante | Asistió |
+|---|---|
+| Mariana Tirado Burbano | Sí |
+| Juan Sebastián Gonzales Walteros | Sí |
+| Camilo Andrés Moncada Vásquez | Sí |
+
+### 7.3 Objetivo de la reunión
+Dar inicio al Proyecto Final: analizar el enunciado oficial (topología de la Figura 1, procedimiento, resultados y entregables) y distribuir las responsabilidades del equipo entre la Intranet Bogotá, la Intranet Madrid y el resto de la topología.
+
+### 7.4 Agenda / desarrollo de la reunión
+
+| # | Tema tratado | Detalle |
+|---|---|---|
+| 1 | Análisis del enunciado | Lectura conjunta de las tareas mínimas: direccionamiento IPv4/IPv6, montaje de la topología, servicios de red, ACLs (HTTP/HTTPS), enrutamiento (OSPF/EIGRP con redistribución), migración IPv6 y VPN IPsec, SNMP, Employee Tracker y exportación de configuraciones. |
+| 2 | Valor de X y espacios de direccionamiento | Se identificó X = 8: INTERNET IPv4 86.106.84.0/24; Intranet BOG 2001:1200:EA18::/48; DMZ y enlaces ISP_BOG 2001:1200:EC18::/48; Loopback 2001:1200:ED18::/48; Intranet MAD 2001:1200:EB28::/48; enlace ISP_ESP 2001:1200:ED28::/48. |
+| 3 | Tabla de direccionamiento | La tabla de direccionamiento se llenó de manera comunitaria entre los tres integrantes. |
+| 4 | Distribución de roles | Se repartieron las responsabilidades por bloque de la topología (ver 7.5). |
+| 5 | Herramientas y entregables | Cisco Packet Tracer; Wiki en GitHub; video de 10 minutos con todos los integrantes en cámara; archivos .txt de `show running-config`; una sola entrega por equipo en MS Teams. |
+
+### 7.5 Distribución de roles (acuerdo formal)
+
+| Integrante | Responsabilidad principal |
+|---|---|
+| Mariana Tirado Burbano | Elaboración de la Wiki y de las actas; configuración de la Intranet Madrid (R2_ESP, Multilayer Switch 3650, SW4/SW5_Intranet, PC5–PC8, Printer2/3), con apoyo de Gemini para la configuración y los gateways |
+| Juan Sebastián Gonzales Walteros | Configuración de la Intranet Bogotá (R1_BOG, SW1/SW2/SW3_Intranet, DHCP_Server, PC1–PC4, Printer0/1) |
+| Camilo Andrés Moncada Vásquez | Resto de la topología (DMZ, INTERNET/ISPs y demás componentes) |
+
+### 7.6 Decisiones tomadas
+- Se usa **Cisco Packet Tracer** con routers 2811, switches 2960 y Multilayer Switch 3650 en la Intranet Madrid.
+- Se documenta en la Wiki de GitHub, con referencias IEEE y sección de declaración de uso de IA.
+- Se ratifica la distribución de roles descrita en el numeral 7.5.
+- Se acuerda una reunión de seguimiento para revisar avances y problemas.
+
+### 7.7 Acuerdos y tareas asignadas
+
+| Tarea | Responsable | Fecha compromiso | Estado |
+|---|---|---|---|
+| Llenar la tabla de direccionamiento IPv4/IPv6 | Los tres integrantes | 07/11/2026 | Completada |
+| Configurar la Intranet Bogotá | Juan Sebastián Gonzales Walteros | 07/11/2026 | En progreso |
+| Configurar la Intranet Madrid | Mariana Tirado Burbano | 07/11/2026 | En progreso |
+| Configurar el resto de la topología (DMZ, INTERNET/ISPs) | Camilo Andrés Moncada Vásquez | 07/11/2026 | En progreso |
+| Iniciar la Wiki y las actas del Proyecto Final | Mariana Tirado Burbano | 07/11/2026 | En progreso |
+
+### 7.8 Próxima reunión
+Sábado 7 de noviembre de 2026 — Reunión de seguimiento, para revisar avances y problemas.
+
+
+---
+
+## ACTA N.º 8 — REUNIÓN DE SEGUIMIENTO (PROYECTO FINAL)
+
+### 8.1 Datos generales
+
+| Campo | Detalle |
+|---|---|
+| N.º de acta | 08 |
+| Fecha | Sábado 7 de noviembre de 2026 |
+| Modalidad / lugar | Virtual – Google Meet |
+| Moderador de la reunión | El equipo (moderación conjunta) |
+| Encargado del acta | Mariana Tirado Burbano |
+
+### 8.2 Asistencia
+
+| Integrante | Asistió |
+|---|---|
+| Mariana Tirado Burbano | Sí |
+| Juan Sebastián Gonzales Walteros | Sí |
+| Camilo Andrés Moncada Vásquez | Sí |
+
+### 8.3 Objetivo de la reunión
+Revisar los avances de cada integrante, los problemas encontrados y el porcentaje de realización de cada bloque de la topología.
+
+### 8.4 Revisión de tareas de la reunión anterior (Acta 07)
+
+| Tarea | Responsable | Estado |
+|---|---|---|
+| Llenar la tabla de direccionamiento IPv4/IPv6 | Los tres integrantes | Completada |
+| Configurar la Intranet Bogotá | Juan Sebastián Gonzales Walteros | En progreso (80 %) |
+| Configurar la Intranet Madrid | Mariana Tirado Burbano | En progreso (50 %) |
+| Configurar el resto de la topología (DMZ, INTERNET/ISPs) | Camilo Andrés Moncada Vásquez | En progreso (60 %) |
+| Iniciar la Wiki y las actas del Proyecto Final | Mariana Tirado Burbano | En progreso |
+
+### 8.5 Agenda / desarrollo de la reunión
+
+| # | Tema tratado | Detalle |
+|---|---|---|
+| 1 | Porcentaje de avance por bloque | Intranet Bogotá: **80 %**; Intranet Madrid: **50 %**; resto de la topología: **60 %**. |
+| 2 | Revisión de problemas | Los problemas encontrados fueron, en su mayoría, de conexión hacia INTERNET. Se resolvieron con el apoyo de las herramientas de IA declaradas en la Wiki (ver 8.7). |
+| 3 | Revisión de la Wiki | Estado de las secciones redactadas frente a las pendientes. |
+
+### 8.6 Decisiones tomadas
+- Cada integrante continúa con su bloque hasta completarlo.
+- Se programa una reunión el 10 de noviembre para las pruebas de funcionamiento integradas, el cierre de la Wiki y la grabación del video.
+
+### 8.7 Incidencias registradas
+
+| Incidencia | Detectada por | Resuelta por | Resultado |
+|---|---|---|---|
+| Problemas de conexión hacia INTERNET | El equipo | El equipo, con apoyo de las herramientas de IA declaradas en la Wiki | Resuelto |
+
+### 8.8 Acuerdos y tareas asignadas
+
+| Tarea | Responsable | Fecha compromiso | Estado |
+|---|---|---|---|
+| Completar la configuración de la Intranet Bogotá | Juan Sebastián Gonzales Walteros | 10/11/2026 | Pendiente |
+| Completar la configuración de la Intranet Madrid | Mariana Tirado Burbano | 10/11/2026 | Pendiente |
+| Completar la configuración del resto de la topología | Camilo Andrés Moncada Vásquez | 10/11/2026 | Pendiente |
+| Redactar la Wiki del Proyecto Final | Mariana Tirado Burbano | 10/11/2026 | Pendiente |
+
+### 8.9 Próxima reunión
+Martes 10 de noviembre de 2026 — Reunión de cierre: pruebas de funcionamiento, cierre de la Wiki y grabación del video.
+
+
+---
+
+## ACTA N.º 9 — REUNIÓN DE CIERRE (PROYECTO FINAL)
+
+### 9.1 Datos generales
+
+| Campo | Detalle |
+|---|---|
+| N.º de acta | 09 |
+| Fecha | Martes 10 de noviembre de 2026 |
+| Modalidad / lugar | Virtual – Google Meet |
+| Moderador de la reunión | El equipo (moderación conjunta) |
+| Encargado del acta | Mariana Tirado Burbano |
+
+### 9.2 Asistencia
+
+| Integrante | Asistió |
+|---|---|
+| Mariana Tirado Burbano | Sí |
+| Juan Sebastián Gonzales Walteros | Sí |
+| Camilo Andrés Moncada Vásquez | Sí |
+
+### 9.3 Objetivo de la reunión
+Realizar las pruebas de funcionamiento de la red integrada, terminar la Wiki y grabar el video demostrativo antes del límite de entrega (10 de noviembre de 2026, 11:00 PM, MS Teams); la sustentación es el 11 de noviembre de 2026, 9:00 AM.
+
+### 9.4 Revisión de tareas de la reunión anterior (Acta 08)
+
+| Tarea | Responsable | Estado |
+|---|---|---|
+| Completar la configuración de la Intranet Bogotá | Juan Sebastián Gonzales Walteros | Completada |
+| Completar la configuración de la Intranet Madrid | Mariana Tirado Burbano | Completada |
+| Completar la configuración del resto de la topología | Camilo Andrés Moncada Vásquez | Completada |
+| Redactar la Wiki del Proyecto Final | Mariana Tirado Burbano | Completada |
+
+### 9.5 Agenda / desarrollo de la reunión
+
+| # | Tema tratado | Detalle |
+|---|---|---|
+| 1 | Pruebas de funcionamiento | Se ejecutaron las pruebas de la red integrada (direccionamiento, enrutamiento, ACLs, túneles/VPN IPsec, SNMP y Employee Tracker). Tras realizar las pruebas, los resultados se lograron dentro de los parámetros esperados. |
+| 2 | Cierre de la Wiki | Se terminó la Wiki con direccionamiento, configuración, resultados, retos, conclusiones, aportes por integrante, declaración de uso de IA y referencias IEEE. |
+| 3 | Grabación del video | Se grabó el video demostrativo de 10 minutos con todos los integrantes en cámara. |
+| 4 | Verificación de entregables | Se revisó que el enlace del repositorio, el video y los archivos de configuración (.txt) estén listos para subirse en entradas separadas en MS Teams (una entrega por equipo). |
+| 5 | Preparación de la sustentación | Se acordó que todos los integrantes repasen las decisiones de diseño, porque se pueden hacer preguntas a cualquiera. |
+
+### 9.6 Decisiones tomadas
+- Se aprueba la versión final de la Wiki.
+- Se confirma una sola entrega por equipo, verificada antes de subir los enlaces.
+- Todos los integrantes se preparan para la sustentación del 11/11/2026.
+
+### 9.7 Estado final de entregables (Proyecto Final)
+
+| Entregable | Estado | Responsable |
+|---|---|---|
+| Video demostrativo (10 min) | Completado | Los tres integrantes |
+| Wiki (sección Proyecto Final) | Completada | Mariana Tirado Burbano |
+| Archivos de configuración (.txt) | Completados | Cada integrante (dispositivos de su zona) |
+| Actas de reunión (07, 08 y 09) | Completas | Mariana Tirado Burbano |
+
+### 9.8 Acuerdos y tareas asignadas
+
+| Tarea | Responsable | Fecha compromiso | Estado |
+|---|---|---|---|
+| Subir el enlace del repositorio, el video y los archivos .txt a MS Teams | Mariana Tirado Burbano | 10/11/2026 | Completada |
+| Preparar la sustentación en clase | Los tres integrantes | 11/11/2026 | Pendiente |
+
+### 9.9 Conclusión de la reunión
+El equipo confirma que el Proyecto Final fue resuelto satisfactoriamente: se diseñó e implementó la red empresarial Bogotá–Madrid sobre X = 8, con direccionamiento IPv4/IPv6, VLANs, servicios de red, ACLs de acceso web, enrutamiento dinámico con redistribución, migración IPv6 sobre INTERNET IPv4, VPN IPsec, SNMP y la solución Employee Tracker. Tras las pruebas de funcionamiento del 10 de noviembre, los resultados se lograron dentro de los parámetros esperados. Se terminó la Wiki, se grabó el video demostrativo con todos los integrantes en cámara y los entregables quedaron listos para su envío en MS Teams, a cargo de Mariana Tirado Burbano.
